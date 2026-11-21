@@ -363,7 +363,7 @@ export function VotingView({
         )}
 
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '1.3rem', lineHeight: 1.15, color: 'var(--text-primary)' }}>
+          <div style={{ fontFamily: 'var(--font-serif)', fontWeight: 400, fontSize: '1.45rem', lineHeight: 1.08, color: 'var(--text-primary)' }}>
             {currentTeam.dishName || 'Aún sin nombre'}
           </div>
           <div style={{ fontSize: '14px', color: 'var(--text-body)', marginTop: '4px' }}>

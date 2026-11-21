@@ -51,7 +51,7 @@ export function TastingCompanion({
       {/* The tapa on the table */}
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
         <div className="flex items-center justify-between" style={{ gap: '8px', flexWrap: 'wrap' }}>
-          <span className="badge badge-blue">En la mesa ahora</span>
+          <span className="badge badge-red">En la mesa ahora</span>
           <span className="mono" style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
             Tapa {active.tastingOrder} de {sorted.length}
           </span>
@@ -61,7 +61,7 @@ export function TastingCompanion({
 
         <div>
           <div className={styles.authorText}>Equipo: {teamLabel(active, members)}</div>
-          <h2 style={{ fontSize: '1.6rem', marginTop: '2px' }}>
+          <h2 style={{ fontFamily: 'var(--font-serif)', fontWeight: 400, fontSize: '1.75rem', lineHeight: 1.05, marginTop: '2px' }}>
             {active.dishName || `Tapa de ${teamLabel(active, members)}`}
           </h2>
           {active.description && (

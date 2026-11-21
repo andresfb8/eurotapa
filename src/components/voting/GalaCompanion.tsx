@@ -114,7 +114,7 @@ export function GalaCompanion({
   if (juries.length === 0) {
     return (
       <div className="card" style={{ textAlign: 'center', padding: '28px 20px' }}>
-        <span className="badge badge-yellow">Gala en directo</span>
+        <span className="badge badge-red">Gala en directo</span>
         <h3 style={{ marginTop: '8px' }}>Esperando los primeros votos</h3>
         <p style={{ color: 'var(--text-muted)', fontSize: '14px', marginTop: '4px' }}>
           La pantalla grande arrancará en cuanto haya una papeleta sellada.
@@ -187,7 +187,7 @@ export function GalaCompanion({
             {isChampion ? 'Campeón EuroTapa' : 'Resultado final'}
           </span>
           <div className={styles.companionRank}>{mine.rank}º</div>
-          <h2 style={{ fontSize: '1.5rem' }}>{mine.dishName}</h2>
+          <h2 style={{ fontFamily: 'var(--font-serif)', fontWeight: 400, fontSize: '1.6rem', lineHeight: 1.05 }}>{mine.dishName}</h2>
           <p style={{ color: 'var(--text-muted)', fontSize: '14px' }}>
             de {scoreboard.length} tapas · <strong>{pts(mine.totalPoints)}</strong>
           </p>
@@ -241,7 +241,7 @@ export function GalaCompanion({
   return (
     <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
       <div className="flex items-center justify-between" style={{ gap: '8px', flexWrap: 'wrap' }}>
-        <span className="badge badge-yellow">Gala en directo</span>
+        <span className="badge badge-red">Gala en directo</span>
         <span className="mono" style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
           Jurado {Math.min(gala.currentVoterIndex + 1, juries.length)} de {juries.length}
           {currentJury ? ` · ${currentJury.name}` : ''}

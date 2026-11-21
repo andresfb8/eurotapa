@@ -2,8 +2,18 @@ import { useState } from 'react';
 import { ContestPhase, UserRole } from '../types/contest';
 import { RulesModal } from './RulesModal';
 import { SettingsIcon, TvIcon } from './Icons';
+import styles from './Navigation.module.css';
 
 export type AdminViewTab = 'admin' | 'tv';
+
+const PHASE_LABELS: Record<ContestPhase, string> = {
+  CONFIGURACION: 'Preparación',
+  SORTEO: 'Sorteo',
+  DEGUSTACION: 'Degustación',
+  VOTACION: 'Votación',
+  GALA_TV: 'Gala',
+  PODIO: 'Podio'
+};
 
 interface NavigationProps {
   role: UserRole;
@@ -29,144 +39,85 @@ export function Navigation({
 }: NavigationProps) {
   const [isRulesOpen, setIsRulesOpen] = useState(false);
 
+  const roleLabel =
+    role === 'superadmin'
+      ? 'Mando del organizador'
+      : role === 'participant'
+      ? `Chef · ${participantName || 'Participante'}`
+      : 'Pantalla del salón';
+
   return (
     <>
-      <header
-        style={{
-          backgroundColor: 'var(--color-surface)',
-          borderBottom: '1px solid var(--border-color)',
-          padding: '10px 0',
-          position: 'sticky',
-          top: 0,
-          zIndex: 100
-        }}
-      >
-        <div
-          className="container"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '12px'
-          }}
-        >
-          {/* Brand mark and contest title */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div
-              style={{
-                width: '32px',
-                height: '32px',
-                borderRadius: '6px',
-                backgroundColor: 'var(--text-primary)',
-                color: 'var(--text-inverse)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontFamily: 'var(--font-mono)',
-                fontWeight: 800,
-                fontSize: '15px'
-              }}
-            >
+      <header className={styles.header}>
+        <div className={styles.inner}>
+          <div className={styles.brand}>
+            <span className={styles.mark} aria-hidden="true">
               ET
-            </div>
-            <div>
-              <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1.25rem', letterSpacing: '-0.02em', lineHeight: 1 }}>
-                {contestTitle}
-              </div>
-              <div style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)' }}>
-                {role === 'superadmin' && 'Panel Superadmin'}
-                {role === 'participant' && `Chef: ${participantName || 'Participante'}`}
-                {role === 'tv' && 'Modo Pantalla TV'}
-              </div>
+            </span>
+            <div className={styles.brandText}>
+              <span className={styles.title}>{contestTitle}</span>
+              <span className={styles.role}>{roleLabel}</span>
             </div>
           </div>
 
-          {/* Superadmin View Switcher (Only visible to superadmin) */}
           {role === 'superadmin' && onAdminTabChange && (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                backgroundColor: 'var(--color-canvas)',
-                border: '1px solid var(--border-color)',
-                borderRadius: '6px',
-                padding: '3px'
-              }}
-            >
+            <div className={styles.switcher} role="tablist" aria-label="Vista del organizador">
               <button
                 type="button"
-                className="btn btn-sm"
-                style={{
-                  backgroundColor: adminTab === 'admin' ? 'var(--color-surface)' : 'transparent',
-                  border: adminTab === 'admin' ? '1px solid var(--border-color)' : '1px solid transparent',
-                  boxShadow: adminTab === 'admin' ? '0 1px 2px rgba(0,0,0,0.03)' : 'none'
-                }}
+                role="tab"
+                aria-selected={adminTab === 'admin'}
+                className={`${styles.tab} ${adminTab === 'admin' ? styles.tabActive : ''}`}
                 onClick={() => onAdminTabChange('admin')}
               >
                 <SettingsIcon />
-                Mando Admin
+                Mando
               </button>
-
               <button
                 type="button"
-                className="btn btn-sm"
-                style={{
-                  backgroundColor: adminTab === 'tv' ? 'var(--color-surface)' : 'transparent',
-                  border: adminTab === 'tv' ? '1px solid var(--border-color)' : '1px solid transparent',
-                  boxShadow: adminTab === 'tv' ? '0 1px 2px rgba(0,0,0,0.03)' : 'none'
-                }}
+                role="tab"
+                aria-selected={adminTab === 'tv'}
+                className={`${styles.tab} ${adminTab === 'tv' ? styles.tabActive : ''}`}
                 onClick={() => onAdminTabChange('tv')}
               >
                 <TvIcon />
-                Ver TV
+                Ver en TV
               </button>
             </div>
           )}
 
-          {/* Right actions: Rules, Phase, Logout */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div className={styles.actions}>
             {isSimulation && (
-              <span className="badge badge-yellow" style={{ fontSize: '11px' }} title="Los votos son de prueba, no de los participantes">
+              <span className="badge badge-yellow" title="Los votos son de prueba, no de los participantes">
                 Simulación
               </span>
             )}
-            <span className="badge badge-neutral" style={{ fontSize: '11px' }}>
-              Fase: {phase}
+
+            <span className={styles.phase} title="Fase del concurso">
+              <span className={styles.phaseDot} aria-hidden="true" />
+              {PHASE_LABELS[phase]}
             </span>
 
             <button
               type="button"
-              className="btn btn-secondary btn-sm"
+              className={styles.iconButton}
               onClick={() => setIsRulesOpen(true)}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '4px 8px',
-                fontWeight: 600
-              }}
               title="Normativa del concurso y guía rápida para organizar"
             >
-              ? Ayuda
+              Ayuda
             </button>
 
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={onLogout}
-              style={{ padding: '4px 10px', fontSize: '12px' }}
-              title="Salir y volver a la pantalla de código"
-            >
+            <button type="button" className={styles.iconButton} onClick={onLogout} title="Salir y volver al acceso">
               Salir
             </button>
           </div>
         </div>
       </header>
 
-      {/* Rules Modal */}
       {isRulesOpen && (
-        <RulesModal audience={role === 'superadmin' ? 'organizer' : 'participant'} onClose={() => setIsRulesOpen(false)} />
+        <RulesModal
+          audience={role === 'superadmin' ? 'organizer' : 'participant'}
+          onClose={() => setIsRulesOpen(false)}
+        />
       )}
     </>
   );

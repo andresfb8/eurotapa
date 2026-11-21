@@ -104,7 +104,7 @@ export function DrawView({
     <div className={styles.draw}>
       <div className={styles.header}>
         <div>
-          <span className={`${tv.pill} ${isDrawDone ? '' : tv.pillLive}`}>
+          <span className={tv.pill}>
             {isDrawDone ? `Orden oficial${drawDate ? ` · sorteado el ${drawDate}` : ''}` : 'Sorteo pendiente'}
           </span>
           <h1 className={styles.title}>{isDrawDone ? 'Orden de salida' : 'Sorteo del orden de salida'}</h1>
@@ -124,16 +124,24 @@ export function DrawView({
           const showNumber = showTurns || isShuffling;
           return (
             // The key changes with the position, so a card that moves replays its entrance
-            <div key={`${team.id}-${index}`} className={styles.card} style={{ animationDelay: `${index * 45}ms` }}>
-              <div className={`${styles.number} ${showNumber ? '' : styles.numberHidden}`}>
-                {showNumber ? index + 1 : '?'}
-              </div>
+            <div
+              key={`${team.id}-${index}`}
+              className={`${styles.card} ${!showNumber ? styles.cardPending : ''}`}
+              style={{ animationDelay: `${index * 45}ms` }}
+            >
+              {showNumber ? (
+                <div className={styles.number}>{String(index + 1).padStart(2, '0')}</div>
+              ) : (
+                <div className={styles.turnPending}>Turno por sortear</div>
+              )}
 
               <div className={styles.cardBody}>
                 <div className={styles.names}>{teamLabel(team, members)}</div>
                 <div className={styles.meta}>
                   {!isDrawDone
-                    ? 'Turno por sortear'
+                    ? teamMembers.length === 1
+                      ? '1 persona'
+                      : `${teamMembers.length} personas`
                     : teamMembers.length === 1
                     ? 'Turno de cocina'
                     : `Equipo de ${teamMembers.length}`}

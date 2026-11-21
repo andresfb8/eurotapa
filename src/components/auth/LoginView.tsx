@@ -15,6 +15,12 @@ interface LoginViewProps {
   onLoginAsTV: (contestId?: string) => void;
 }
 
+const STEPS = [
+  { number: '01', title: 'Sorteo', detail: 'Se fija el orden de salida con antelación.' },
+  { number: '02', title: 'Cata', detail: 'Cada tapa sale en la TV en su turno, con su ficha.' },
+  { number: '03', title: 'Gala', detail: 'Los puntos se revelan votante a votante, en directo.' }
+];
+
 export function LoginView({
   contests,
   remoteContests,
@@ -35,14 +41,14 @@ export function LoginView({
     const loadedIds = new Set(contests.map((c) => c.id));
     const loaded = contests.map((c) => ({
       id: c.id,
-      label: `${c.title} (${c.members.length} participantes)`,
+      label: `${c.title} · ${c.members.length} participantes`,
       pending: false
     }));
     const pending = (remoteContests || [])
       .filter((r) => !loadedIds.has(r.id))
       .map((r) => ({
         id: r.id,
-        label: `${r.title}${r.participantsCount ? ` (${r.participantsCount} participantes)` : ''}`,
+        label: `${r.title}${r.participantsCount ? ` · ${r.participantsCount} participantes` : ''}`,
         pending: true
       }));
     return [...loaded, ...pending];
@@ -59,7 +65,7 @@ export function LoginView({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!code.trim()) {
-      setErrorMsg('Por favor introduce tu código de acceso.');
+      setErrorMsg('Escribe tu código de acceso.');
       return;
     }
 
@@ -67,7 +73,7 @@ export function LoginView({
     try {
       const res = await onLoginWithCode(code.trim(), selectedContestId || undefined);
       if (!res.success) {
-        setErrorMsg(res.error || 'Código no válido.');
+        setErrorMsg(res.error || 'Ese código no abre ningún concurso.');
       } else {
         setErrorMsg(null);
       }
@@ -84,85 +90,116 @@ export function LoginView({
 
   return (
     <div className={styles.authContainer}>
-      <div className={styles.authCard}>
-        {/* Brand identity */}
-        <div className={styles.brandHeader}>
-          <div className={styles.brandLogo}>ET</div>
-          <div>
-            <h1 className={styles.title}>EuroTapa</h1>
-            <p className={styles.subtitle}>
-              El concurso de tapas entre amigos que se vota como Eurovisión
-            </p>
+      {/* La gala, explicada en una columna: solo en pantallas anchas */}
+      <aside className={styles.editorial}>
+        <div className={styles.editorialTop}>
+          <div className={styles.editorialBrand}>
+            <span className={styles.editorialMark}>ET</span>
+            <span className={styles.editorialWordmark}>EuroTapa</span>
           </div>
         </div>
 
-        {/* Contest selector (if multiple contests exist or single informative pill) */}
-        <div className={styles.contestPicker}>
-          <span className={styles.contestPickerLabel}>Concurso Activo</span>
-          {contestOptions.length > 1 ? (
-            <select
-              className={styles.contestSelect}
-              value={selectedContestId}
-              onChange={(e) => handleContestChange(e.target.value)}
-            >
-              {contestOptions.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.label}
-                  {o.pending ? ' — se cargará al entrar' : ''}
-                </option>
-              ))}
-            </select>
-          ) : (
-            <div style={{ fontWeight: 600, fontSize: '14px', color: 'var(--text-primary)' }}>
-              {selectedOption ? selectedOption.label : 'EuroTapa 2026'}
-            </div>
-          )}
+        <div className={styles.editorialBody}>
+          <span className={styles.editorialKicker}>Concurso de tapas entre amigos</span>
+          <h2 className={styles.editorialTitle}>
+            Se cocina en casa.
+            <br />
+            Se vota en el móvil.
+            <br />
+            Se canta en el salón.
+          </h2>
+          <p className={styles.editorialLead}>
+            Cada persona reparte sus puntos desde el móvil y la pantalla grande los va revelando uno a
+            uno, como en la gala de Eurovisión.
+          </p>
+
+          <ol className={styles.steps}>
+            {STEPS.map((step) => (
+              <li key={step.number} className={styles.step}>
+                <span className={styles.stepNumber}>{step.number}</span>
+                <span className={styles.stepText}>
+                  <strong>{step.title}</strong>
+                  <span>{step.detail}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
         </div>
 
-        {/* Form: PIN or Access Code */}
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-          <div className={styles.pinInputWrapper}>
-            <div className={styles.pinLabel}>
-              <span>Introduce tu PIN</span>
-              <span style={{ color: 'var(--text-muted)', fontWeight: 400, fontSize: '12px' }}>
-                El de tu mensaje de WhatsApp
-              </span>
-            </div>
+        <div className={styles.editorialFoot}>
+          <span className={styles.editorialFootMark}>Móvil para votar</span>
+          <span className={styles.editorialFootMark}>TV para la gala</span>
+        </div>
+      </aside>
 
-            <input
-              type="password"
-              inputMode="numeric"
-              maxLength={8}
-              className={styles.pinInput}
-              placeholder="••••"
-              value={code}
-              onChange={(e) => {
-                setCode(e.target.value);
-                if (errorMsg) setErrorMsg(null);
-              }}
-              autoFocus
-              required
-            />
+      <main className={styles.panel}>
+        <div className={styles.authCard}>
+          <header className={styles.brandHeader}>
+            <div className={styles.brandLogo}>ET</div>
+            <div>
+              <h1 className={styles.title}>Acceso al concurso</h1>
+              <p className={styles.subtitle}>Entra con el código que te ha llegado por WhatsApp</p>
+            </div>
+          </header>
+
+          <div className={styles.contestPicker}>
+            <span className={styles.contestPickerLabel}>Concurso</span>
+            {contestOptions.length > 1 ? (
+              <select
+                className={styles.contestSelect}
+                value={selectedContestId}
+                onChange={(e) => handleContestChange(e.target.value)}
+              >
+                {contestOptions.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.label}
+                    {o.pending ? ' — se cargará al entrar' : ''}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <span className={styles.contestName}>{selectedOption ? selectedOption.label : 'EuroTapa 2026'}</span>
+            )}
           </div>
 
-          {errorMsg && (
-            <div
-              className="badge badge-red"
-              style={{ padding: '8px 12px', fontSize: '12px', textAlign: 'center', lineHeight: 1.4 }}
-            >
-              {errorMsg}
-            </div>
-          )}
+          <form onSubmit={handleSubmit} className={styles.form}>
+            <div className={styles.pinInputWrapper}>
+              <div className={styles.pinLabel}>
+                <span className="label">Tu código</span>
+                <span className={styles.pinHint}>4 dígitos</span>
+              </div>
 
-          <div className={styles.actions}>
+              <input
+                type="password"
+                inputMode="numeric"
+                maxLength={8}
+                className={styles.pinInput}
+                placeholder="••••"
+                value={code}
+                onChange={(e) => {
+                  setCode(e.target.value);
+                  if (errorMsg) setErrorMsg(null);
+                }}
+                aria-label="Código de acceso"
+                autoFocus
+                required
+              />
+            </div>
+
+            {errorMsg && (
+              <p className={styles.errorMsg} role="alert">
+                {errorMsg}
+              </p>
+            )}
+
             <button type="submit" className={`btn btn-primary ${styles.submitBtn}`} disabled={isSubmitting}>
-              {isSubmitting ? 'Entrando…' : 'Entrar al Concurso'}
+              {isSubmitting ? 'Entrando…' : 'Entrar'}
               <svg className="icon" viewBox="0 0 24 24">
                 <polyline points="9 18 15 12 9 6" />
               </svg>
             </button>
 
-            <div className={styles.divider}>o accede como</div>
+            <div className={styles.divider}>o abre la pantalla</div>
 
             <div className={styles.secondaryOptions}>
               <button
@@ -172,7 +209,7 @@ export function LoginView({
                 title="Abrir la pantalla grande para el televisor o proyector del salón"
               >
                 <TvIcon />
-                Modo Pantalla TV
+                Modo TV
               </button>
 
               <button
@@ -181,29 +218,32 @@ export function LoginView({
                 onClick={() => setIsRulesOpen(true)}
                 title="Cómo funciona el concurso y cómo se vota"
               >
-                ? Cómo funciona
+                Cómo funciona
               </button>
             </div>
-          </div>
-        </form>
+          </form>
 
-        {/* Hints for demo testing: never shipped in the published build */}
-        {import.meta.env.DEV && (
-          <div className={styles.demoHints}>
-            {IS_SANDBOX && (
-              <div style={{ marginBottom: '4px' }}>
-                <strong>Modo pruebas:</strong> los datos viven solo en este navegador y no tocan los concursos reales.
+          {/* Hints for demo testing: never shipped in the published build */}
+          {import.meta.env.DEV && (
+            <div className={styles.demoHints}>
+              {IS_SANDBOX && (
+                <div>
+                  <strong>Modo pruebas:</strong> los datos viven solo en este navegador y no tocan los
+                  concursos reales.
+                </div>
+              )}
+              <div>
+                <strong>Participantes:</strong> código personal (ej. <code>1001</code> Carlos,{' '}
+                <code>1002</code> Marta, <code>1003</code> Javier).
               </div>
-            )}
-            <div>
-              <strong>Participantes:</strong> Cada amigo introduce su código personal (ej: <code>1001</code> Carlos, <code>1002</code> Marta, <code>1003</code> Javier...).
+              <div>
+                <strong>Organizador:</strong> el concurso de demostración abre con <code>9999</code>;
+                cada concurso tiene su propio PIN.
+              </div>
             </div>
-            <div style={{ marginTop: '4px' }}>
-              <strong>Organizador:</strong> el concurso de demostración se abre con <code>9999</code>; cada concurso tiene su propio PIN.
-            </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      </main>
 
       {isRulesOpen && <RulesModal onClose={() => setIsRulesOpen(false)} />}
     </div>

@@ -58,33 +58,31 @@ export function TastingView({
           </div>
 
           <div className={tv.turn}>
-            <small>TURNO</small>
-            {currentTeam.tastingOrder}
-            <small>de {sorted.length}</small>
+            <span className={tv.turnLabel}>Turno</span>
+            <span className={tv.turnRow}>
+              <b>{currentTeam.tastingOrder}</b>
+              <span className={tv.turnOf}>de {sorted.length}</span>
+            </span>
           </div>
 
           <div className={tv.infoBody}>
             <div className={tv.teamLine}>{teamLabel(currentTeam, members)}</div>
             <h1 className={tv.bigTitle}>{currentTeam.dishName || `Tapa de ${teamLabel(currentTeam, members)}`}</h1>
             {currentTeam.description && <p className={tv.lead}>{currentTeam.description}</p>}
+
+            {currentTeam.ingredients.length > 0 && (
+              <div className={tv.ingredients}>
+                <div className={tv.kicker}>Ingredientes</div>
+                <div className={tv.chips}>
+                  {currentTeam.ingredients.map((ing, i) => (
+                    <span key={i} className={tv.chip}>
+                      {ing}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
-
-          <div className={tv.spacer} />
-
-          {currentTeam.ingredients.length > 0 && (
-            <div>
-              <div className={tv.kicker} style={{ marginBottom: '1.2cqh' }}>
-                Ingredientes
-              </div>
-              <div className={tv.chips}>
-                {currentTeam.ingredients.map((ing, i) => (
-                  <span key={i} className={tv.chip}>
-                    {ing}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       </div>
 

@@ -1,0 +1,75 @@
+# Rediseño «Plató» y arreglos de la votación en TV
+
+Fecha: 2026-11-21
+Rama: `master` (la dirección anterior sigue en `rediseno-fiesta`)
+
+## Qué se ha hecho
+
+Sustituir la dirección visual «fiesta» (crema, tomate y azafrán, sombras de pegatina) por una
+dirección de **plató de televisión sobrio**: carbón cálido, líneas de un píxel y latón como único
+acento. La documentación viva del sistema está en `DESIGN.md`.
+
+- `src/styles/tokens.css` y `src/styles/main.css` reescritos. Se mantienen los nombres históricos de
+  los tokens (`--accent-saffron`, `--pastel-*`, `--font-serif`, `--shadow-sticker`…) como alias, así
+  que ningún módulo antiguo se rompe y el cambio de piel es global.
+- Tipografía nueva: **Archivo** para cifras y números de turno, **Instrument Serif** para nombres de
+  plato y titulares, **Geist / Geist Mono** para interfaz y micro-etiquetas. Fuera Bricolage
+  Grotesque.
+- Radios contenidos (2–12 px), sin sombras duras, sin degradados sobre el contenido y animaciones
+  cortas con `ease-out` (nada de rebote). Todo respeta `prefers-reduced-motion`.
+- TV nueva por completo: sorteo, degustación, votación, gala y podio, con el escenario medido en
+  `cqw`/`cqh` y el tema oscuro como predeterminado.
+- Móvil: entrada editorial, papeleta, cata, voto sellado y segunda pantalla de la gala.
+- Mando del organizador y modales con el sistema nuevo.
+
+## Arreglos de la pantalla de votación en TV
+
+La pantalla anterior acumulaba fallos reales, no solo estéticos:
+
+1. La etiqueta «TAPA 3» era un bloque enorme que tapaba la foto y se cortaba contra el borde.
+2. El contador `3/3` tenía el total diminuto y una leyenda en mayúsculas que rompía en dos líneas
+   contra el número.
+3. «TODOS HAN VOTADO» convivía con la etiqueta roja «Votación en curso».
+4. Un degradado lavaba el 30 % derecho de la foto.
+5. Las miniaturas de la tira medían 9cqh y estaban tan apagadas que no se distinguían.
+6. Título, descripción e ingredientes se recortaban con `overflow: hidden` sin reservar espacio.
+7. El botón «Comenzar la Gran Gala» se podía pulsar sin un solo voto.
+8. El contador sumaba papeletas de personas que ya no existían.
+9. No había estado para una lista de tapas vacía.
+
+Y una incoherencia de sistema: las etiquetas de estado de las fichas de voto eran píldoras
+amarillas y azules de la dirección anterior, sin relación con el resto de la interfaz.
+
+Ahora: dos estados explícitos («Votación abierta» / «Votación cerrada»), contador grande con
+etiqueta encima, modo de voto y escala de reparto `7·6·5·4·3·2·1`, una barra por papeleta, ficha del
+plato con límites de línea y contador `+n` en los ingredientes, tira de fotogramas de 8.2cqh y pie
+de foto discreto sobre la lámina.
+
+## Cambios de comportamiento (pequeños, a propósito)
+
+- `TvTheme` sin definir ahora significa **oscuro** (`TVShell.themeAttr`). El selector del mando
+  enseñaba «Claro» mientras la TV se pintaba oscura; ya no.
+- `VotingTVView` recibe `voteMode` para poder decir si el reparto es combinado por tapa.
+- El contador de papeletas se acota al total de jurados.
+- La barra de puntuación del marcador se anima con `transform: scaleX()` en vez de `width` (evita
+  recálculo de layout en cada revelación).
+- Las barras de progreso del móvil se pintan con `color-mix` para funcionar en los dos temas.
+- `vite.config.ts`: el watcher ignora `**/.*.tmpdir/**`, `shots/` y `dist/` (Vite se caía con EBUSY
+  en Windows al guardar ficheros con editor atómico).
+
+No se ha tocado el cálculo de puntos, el reparto de votos ni la sincronización con Firestore.
+
+## Verificación
+
+- `npm run build` (tsc + vite) pasa.
+- Detector de Impeccable sobre `index.html`, `src/styles` y `src/components`: **0 hallazgos**.
+- Capturas reales en el sandbox a 1920×1080, 2560×1440 y 390×844, en los dos temas de TV. Están en
+  `docs/preview/`. Para mobiliario de captura se usó un iframe del tamaño exacto, porque Chrome en
+  Windows no baja de ~500 px de ventana; ese andamiaje (`public/__seed.html`, `public/__frame.html`,
+  `scripts/shot.ps1`) se ha borrado después.
+
+## Pendiente / siguiente
+
+- Sustituir los `window.confirm` y `alert` del mando por `ConfirmDialog` (hoy rompen el tono).
+- Code-splitting del bundle (950 kB, casi todo Firebase).
+- Revisar el tema papel en la gala y el podio con la sala muy iluminada.

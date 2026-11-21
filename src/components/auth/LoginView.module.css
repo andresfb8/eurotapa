@@ -1,26 +1,169 @@
+/*
+ * Entrada: una columna editorial (qué es la gala) y el acceso. En pantallas anchas conviven; en el
+ * móvil queda una cabecera corta y el formulario, sin scroll innecesario.
+ */
+
 .authContainer {
   min-height: 100vh;
   min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 468px);
+  background-color: var(--color-canvas);
+}
+
+/* ---------- Columna editorial ---------- */
+.editorial {
+  position: relative;
   display: flex;
-  /* The card centres itself with auto margins, so a tall card on a short phone is never cut off at the top */
-  align-items: flex-start;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 48px;
+  padding: clamp(28px, 4.2vw, 64px);
+  border-right: 1px solid var(--border-color);
+  overflow: hidden;
+}
+
+.editorial::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 auto;
+  width: 60%;
+  height: 55%;
+  pointer-events: none;
+  background: radial-gradient(70% 70% at 100% 100%, var(--accent-soft) 0%, transparent 70%);
+}
+
+.editorialTop,
+.editorialBody,
+.editorialFoot {
+  position: relative;
+  z-index: 1;
+}
+
+.editorialBrand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.editorialMark {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-xs);
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 12.5px;
+  letter-spacing: 0.01em;
+}
+
+.editorialWordmark {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  color: var(--text-primary);
+}
+
+.editorialKicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.editorialTitle {
+  text-wrap: balance;
+  margin-top: 18px;
+  max-width: 15ch;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(2rem, 3.9vw, 3.9rem);
+  line-height: 1.03;
+  letter-spacing: -0.018em;
+  color: var(--text-primary);
+}
+
+.editorialLead {
+  margin-top: 20px;
+  max-width: 40ch;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.steps {
+  margin-top: 40px;
+  max-width: 46ch;
+  list-style: none;
+  border-top: 1px solid var(--border-color);
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.stepNumber {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  padding-top: 2px;
+}
+
+.stepText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stepText strong {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 14.5px;
+  letter-spacing: -0.005em;
+  color: var(--text-primary);
+}
+
+.stepText span {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.editorialFoot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+
+/* ---------- Acceso ---------- */
+.panel {
+  display: flex;
+  align-items: center;
   justify-content: center;
-  padding: var(--space-4);
-  background:
-    radial-gradient(60% 45% at 100% 0%, color-mix(in srgb, var(--accent-tomato) 22%, transparent) 0%, transparent 70%),
-    radial-gradient(55% 45% at 0% 100%, color-mix(in srgb, var(--accent-saffron) 30%, transparent) 0%, transparent 70%),
-    var(--color-canvas);
+  padding: 40px 32px;
 }
 
 .authCard {
   width: 100%;
-  max-width: 440px;
-  margin: auto;
-  background-color: var(--color-surface);
-  border: 2px solid var(--ink);
-  border-radius: var(--radius-lg);
-  padding: 32px 24px;
-  box-shadow: 0 6px 0 var(--ink);
+  max-width: 392px;
   display: flex;
   flex-direction: column;
   gap: 22px;
@@ -28,175 +171,255 @@
 
 .brandHeader {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  text-align: center;
-  gap: 10px;
+  gap: 14px;
 }
 
 .brandLogo {
-  width: 64px;
-  height: 64px;
-  border-radius: 20px;
-  background-color: var(--accent-tomato);
-  border: 2px solid var(--ink);
-  box-shadow: var(--shadow-sticker);
-  color: #FFFFFF;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-xs);
+  background-color: var(--accent-soft);
+  color: var(--accent);
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 26px;
-  letter-spacing: -0.04em;
-  transform: rotate(-6deg);
+  font-weight: 600;
+  font-size: 15px;
 }
 
 .title {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 2.6rem;
-  letter-spacing: -0.03em;
+  font-family: var(--font-serif);
+  text-wrap: balance;
+  font-weight: 400;
+  font-size: 2.1rem;
   line-height: 1;
+  letter-spacing: -0.015em;
   color: var(--text-primary);
 }
 
 .subtitle {
-  font-size: 15px;
-  color: var(--text-muted);
-  line-height: 1.4;
   margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-muted);
 }
 
 .contestPicker {
-  background-color: var(--color-canvas);
-  border: 2px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 10px 14px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 5px;
+  padding: 12px 14px;
+  background-color: var(--color-canvas-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
 }
 
 .contestPickerLabel {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-weight: 700;
-  color: var(--text-muted);
+  color: var(--text-subtle);
 }
 
 .contestSelect {
   width: 100%;
-  min-height: 36px;
-  background: transparent;
-  border: none;
+  min-height: 26px;
+  padding: 0 24px 0 0;
   font-family: var(--font-sans);
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 500;
   color: var(--text-primary);
-  cursor: pointer;
+  background-color: transparent;
+  background-image: linear-gradient(45deg, transparent 49%, var(--text-muted) 50%),
+    linear-gradient(-45deg, transparent 49%, var(--text-muted) 50%);
+  background-position: calc(100% - 10px) calc(50% + 1px), calc(100% - 5px) calc(50% + 1px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  border: none;
   outline: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.contestName {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text-primary);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .pinInputWrapper {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .pinLabel {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-primary);
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
+  gap: 12px;
+}
+
+.pinHint {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
 }
 
 .pinInput {
-  font-family: var(--font-display);
-  font-size: 2.4rem;
-  font-weight: 800;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 0 10px 0.35em;
+  font-family: var(--font-mono);
+  font-size: 1.65rem;
+  font-weight: 500;
+  letter-spacing: 0.35em;
   text-align: center;
-  letter-spacing: 0.3em;
-  padding: 12px;
-  min-height: 72px;
-  border-radius: var(--radius-md);
-  border: 2px solid var(--border-color-strong);
-  background-color: var(--color-canvas-subtle);
   color: var(--text-primary);
-  transition: border-color 0.2s ease, background-color 0.2s ease;
-}
-
-.pinInput:focus {
-  border-color: var(--ink);
-  background-color: #FFFFFF;
-  outline: none;
+  background-color: var(--color-canvas-subtle);
+  border: 1px solid var(--border-color-strong);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .pinInput::placeholder {
-  letter-spacing: 0.15em;
-  color: var(--border-color-strong);
+  letter-spacing: 0.35em;
+  color: var(--text-subtle);
 }
 
-.actions {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+.pinInput:focus {
+  outline: none;
+  border-color: var(--accent);
+  background-color: var(--color-surface);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.errorMsg {
+  padding: 9px 12px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--state-danger);
+  background-color: var(--state-danger-bg);
+  border: 1px solid color-mix(in srgb, var(--state-danger) 38%, transparent);
+  border-radius: var(--radius-xs);
 }
 
 .submitBtn {
   width: 100%;
-  min-height: 56px;
-  font-size: 17px;
-  font-weight: 700;
+  min-height: 52px;
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .divider {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 4px 0;
-  color: var(--text-subtle);
+  margin: 2px 0;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 9.5px;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  color: var(--text-subtle);
 }
 
 .divider::before,
 .divider::after {
   content: '';
   flex: 1;
-  height: 2px;
+  height: 1px;
   background-color: var(--border-color);
 }
 
 .secondaryOptions {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
 
-.tvBtn {
-  flex: 1;
-  min-height: var(--tap);
-}
-
+.tvBtn,
 .rulesBtn {
-  min-height: var(--tap);
+  min-height: 44px;
+  padding-inline: 10px;
+  font-size: 13.5px;
 }
 
 .demoHints {
-  background-color: var(--color-canvas);
-  border-radius: var(--radius-sm);
-  padding: 12px;
-  font-size: 13px;
+  margin-top: 4px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.5;
   color: var(--text-muted);
-  line-height: 1.4;
-  border-left: 4px solid var(--accent-saffron);
+  background-color: var(--color-canvas-subtle);
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+  border-radius: var(--radius-xs);
 }
 
 .demoHints strong {
-  color: var(--text-primary);
+  font-weight: 500;
+  color: var(--text-body);
+}
+
+.demoHints code {
+  color: var(--accent);
+}
+
+/* En pantallas anchas la marca ya vive en la columna editorial: el formulario no la repite */
+@media (min-width: 961px) {
+  .brandLogo {
+    display: none;
+  }
+}
+
+/* ---------- Tabletas y móviles ---------- */
+@media (max-width: 960px) {
+  .authContainer {
+    grid-template-columns: 1fr;
+  }
+
+  .editorial {
+    gap: 0;
+    padding: 28px 20px 20px;
+    border-right: none;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .editorialTop,
+  .steps,
+  .editorialFoot {
+    display: none;
+  }
+
+  .editorialTitle {
+    max-width: 22ch;
+    margin-top: 10px;
+    font-size: clamp(1.6rem, 6vw, 2.1rem);
+  }
+
+  .editorialLead {
+    display: none;
+  }
+
+  .panel {
+    align-items: flex-start;
+    padding: 28px 20px calc(32px + env(safe-area-inset-bottom));
+  }
 }

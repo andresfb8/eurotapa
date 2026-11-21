@@ -43,7 +43,7 @@ export function ScoreboardBar({
         isTop1 ? styles.tvScoreRowLeader : ''
       }`}
     >
-      <div className={styles.rowFill} style={{ width: `${fill}%` }} aria-hidden="true" />
+      <div className={styles.rowFill} style={{ transform: `scaleX(${fill / 100})` }} aria-hidden="true" />
 
       {/* Rank indicator */}
       <div className={`${styles.tvRankBadge} ${rankBadgeClass}`}>{item.rank}º</div>

@@ -1,3 +1,8 @@
+/*
+ * Móvil del participante: ficha secreta, cata, papeleta y segunda pantalla de la gala.
+ * Mismo sistema que la TV (carbón, líneas de un píxel, latón), a escala de pulgar.
+ */
+
 .votingContainer {
   width: 100%;
   max-width: 620px;
@@ -8,43 +13,46 @@
   gap: var(--space-4);
 }
 
-/* Leaves room for the fixed "seal my vote" bar */
+/* Espacio para la barra fija de «sellar mi voto» */
 .withBottomBar {
   padding-bottom: calc(104px + env(safe-area-inset-bottom));
 }
 
 .loginCard {
   background-color: var(--color-surface);
-  border: 2px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  padding: var(--space-8) var(--space-6);
+  border: var(--hairline);
+  border-radius: var(--radius-md);
+  padding: var(--space-8) var(--space-5);
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
 }
 
-/* ---------- Top bar: who is logged in, in one line ---------- */
+/* ---------- Cabecera: quién ha entrado ---------- */
 .topBar {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   min-width: 0;
+  padding-bottom: var(--space-3);
+  border-bottom: var(--hairline);
 }
 
 .avatar {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background-color: var(--accent-saffron);
-  border: 2px solid var(--ink);
-  color: var(--ink);
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--accent-line);
+  background-color: var(--accent-soft);
+  color: var(--accent);
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 16px;
-  flex-shrink: 0;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.02em;
 }
 
 .topBarInfo {
@@ -52,13 +60,15 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
+  gap: 2px;
   line-height: 1.2;
 }
 
 .topBarName {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.15rem;
+  font-weight: 600;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
   color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
@@ -66,58 +76,68 @@
 }
 
 .topBarMeta {
-  font-size: 13px;
-  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .iconBtn {
-  width: var(--tap);
-  height: var(--tap);
   flex-shrink: 0;
+  width: 38px;
+  height: 38px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
-  border: 2px solid var(--border-color);
-  background-color: var(--color-surface);
-  color: var(--text-primary);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 18px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-color);
+  background-color: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 13px;
   cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
 .iconBtn:active {
   background-color: var(--color-surface-active);
+  color: var(--text-primary);
 }
 
 .iconBtn svg {
-  width: 20px;
-  height: 20px;
+  width: 17px;
+  height: 17px;
 }
 
-/* ---------- Own tapa, folded while tasting and voting ---------- */
+/* ---------- Ficha propia, plegada durante la cata y la votación ---------- */
 .fichaToggle {
   width: 100%;
   min-height: var(--tap);
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: 10px 14px;
-  background-color: var(--color-surface);
-  border: 2px solid var(--border-color);
-  border-radius: var(--radius-md);
+  padding: 10px 13px;
+  background-color: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
   font-family: inherit;
-  font-size: 14px;
-  color: var(--text-body);
+  font-size: 13.5px;
+  color: var(--text-muted);
   text-align: left;
   cursor: pointer;
 }
 
+.fichaToggle:hover {
+  border-color: var(--border-color-strong);
+}
+
 .fichaToggle strong {
+  font-weight: 500;
   color: var(--text-primary);
 }
 
@@ -129,15 +149,19 @@
   text-overflow: ellipsis;
 }
 
-/* ---------- Voting progress, stuck to the top ---------- */
+.fichaToggle svg {
+  color: var(--text-subtle);
+}
+
+/* ---------- Progreso del voto, pegado arriba ---------- */
 .progressBar {
   position: sticky;
   top: 0;
   z-index: 40;
   margin: 0 calc(-1 * var(--space-3));
-  padding: 10px var(--space-3) 12px;
+  padding: 10px var(--space-3) 11px;
   background-color: var(--color-canvas);
-  border-bottom: 2px solid var(--border-color);
+  border-bottom: var(--hairline);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -150,43 +174,44 @@
 }
 
 .progressCount {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.5rem;
-  line-height: 1;
-  color: var(--text-primary);
   flex-shrink: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.35rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
   font-variant-numeric: tabular-nums;
 }
 
 .progressHint {
-  font-size: 14px;
-  line-height: 1.25;
-  color: var(--text-body);
+  font-size: 13.5px;
+  line-height: 1.3;
+  color: var(--text-muted);
 }
 
 .progressSegments {
   display: flex;
-  gap: 4px;
+  gap: 3px;
 }
 
 .progressSegment {
   flex: 1;
-  height: 8px;
-  border-radius: var(--radius-pill);
-  background-color: var(--border-color);
+  height: 3px;
+  border-radius: 1px;
+  background-color: var(--color-surface-active);
   transition: background-color var(--transition-smooth);
 }
 
 .progressSegmentDone {
-  background-color: var(--accent-tomato);
+  background-color: var(--accent);
 }
 
 .progressSegmentAllDone {
-  background-color: var(--accent-olive);
+  background-color: var(--accent-brass-bright);
 }
 
-/* ---------- Fixed bottom bar with the main action ---------- */
+/* ---------- Barra inferior fija ---------- */
 .bottomBar {
   position: fixed;
   left: 0;
@@ -194,8 +219,9 @@
   bottom: 0;
   z-index: 60;
   padding: 12px var(--space-4) calc(14px + env(safe-area-inset-bottom));
-  background-color: var(--color-canvas);
-  border-top: 2px solid var(--border-color);
+  background-color: color-mix(in srgb, var(--color-canvas) 94%, transparent);
+  border-top: var(--hairline);
+  backdrop-filter: blur(8px);
   display: flex;
   justify-content: center;
 }
@@ -203,12 +229,12 @@
 .bottomBar > button {
   width: 100%;
   max-width: 596px;
-  min-height: 56px;
-  font-size: 17px;
-  font-weight: 700;
+  min-height: 52px;
+  font-size: 16px;
+  font-weight: 600;
 }
 
-/* ---------- Ranking ballot ---------- */
+/* ---------- Papeleta ---------- */
 .rankSection {
   display: flex;
   flex-direction: column;
@@ -217,38 +243,39 @@
 
 .rankSectionTitle {
   font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-muted);
+  color: var(--text-subtle);
 }
 
 .rankEmpty {
-  border: 2px dashed var(--border-color-strong);
-  border-radius: var(--radius-md);
-  padding: var(--space-5);
-  font-size: 15px;
+  padding: var(--space-5) var(--space-4);
+  border: 1px dashed var(--border-color-strong);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  line-height: 1.5;
   color: var(--text-muted);
   text-align: center;
 }
 
 .rankRow {
   background-color: var(--color-surface);
-  border: 2px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 8px 6px 8px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 7px 6px 7px 7px;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  box-shadow: var(--shadow-card);
 }
 
 .rankRowDragging {
-  border-color: var(--ink);
-  box-shadow: var(--shadow-float);
   position: relative;
   z-index: 10;
+  border-color: var(--accent);
+  background-color: var(--color-surface-hover);
+  box-shadow: var(--shadow-float);
 }
 
 .rankRowMain {
@@ -258,57 +285,65 @@
   min-width: 0;
 }
 
-/* Photo with the points medal pinned to its corner */
 .rankThumbWrap {
   position: relative;
   flex-shrink: 0;
-  width: 64px;
-  height: 64px;
+  width: 58px;
+  height: 58px;
 }
 
 .rankThumb {
   width: 100%;
   height: 100%;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-color);
   object-fit: cover;
   display: block;
-  background-color: var(--color-canvas);
+  background-color: var(--color-canvas-subtle);
 }
 
 .rankThumbEmpty {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px dashed var(--border-color-strong);
-  color: var(--text-muted);
-  font-size: 10px;
+  border-style: dashed;
+  color: var(--text-subtle);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   text-align: center;
 }
 
+/* Los puntos viven en la esquina de la foto: cifra corta, mono, sin medalla de feria */
 .rankMedal {
   position: absolute;
-  top: -6px;
-  left: -6px;
-  min-width: 32px;
-  height: 32px;
-  padding: 0 6px;
-  border-radius: var(--radius-pill);
-  border: 2px solid var(--ink);
-  background-color: var(--color-surface);
-  color: var(--ink);
+  top: -5px;
+  left: -5px;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 5px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 16px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-color-strong);
+  background-color: var(--color-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 12px;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
-.rankMedalGold { background-color: var(--medal-gold); }
-.rankMedalSilver { background-color: var(--medal-silver); }
-.rankMedalBronze { background-color: var(--medal-bronze); }
+.rankMedalGold {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.rankMedalSilver { color: var(--medal-silver); }
+.rankMedalBronze { color: var(--medal-bronze); }
 
 .rankInfo {
   flex: 1;
@@ -318,9 +353,10 @@
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
+  gap: 1px;
+  padding: 0;
   background: transparent;
   border: none;
-  padding: 0;
   text-align: left;
   cursor: pointer;
   font-family: inherit;
@@ -328,10 +364,11 @@
 }
 
 .rankDish {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.05rem;
-  line-height: 1.15;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 1.06rem;
+  line-height: 1.12;
+  letter-spacing: -0.005em;
   color: var(--text-primary);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -341,69 +378,74 @@
 }
 
 .rankTeam {
-  font-size: 13px;
-  color: var(--text-muted);
-  margin-top: 2px;
+  margin-top: 1px;
+  max-width: 100%;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 100%;
 }
 
 .rankTeam strong {
-  color: var(--text-primary);
+  font-weight: 500;
+  color: var(--accent);
 }
 
 .rankArrows {
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  flex-shrink: 0;
+  gap: 3px;
 }
 
 .rankArrow {
-  width: var(--tap);
-  height: 36px;
+  width: 32px;
+  height: 26px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--color-canvas-subtle);
-  border: 2px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  color: var(--text-primary);
-  font-size: 12px;
+  background-color: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xs);
+  color: var(--text-muted);
+  font-size: 9px;
   cursor: pointer;
 }
 
 .rankArrow:active {
   background-color: var(--color-surface-active);
+  color: var(--text-primary);
 }
 
 .rankArrow:disabled {
-  opacity: 0.3;
+  opacity: 0.25;
   cursor: not-allowed;
 }
 
-/* Wide grip on the right edge, where the thumb rests */
+/* Zona ancha de agarre en el borde derecho, donde descansa el pulgar */
 .dragHandle {
   flex-shrink: 0;
-  width: 40px;
   align-self: stretch;
-  min-height: 76px;
+  width: 34px;
+  min-height: 64px;
   display: flex;
   align-items: center;
   justify-content: center;
   background: transparent;
   border: none;
-  border-left: 2px dotted var(--border-color-strong);
-  color: var(--text-muted);
+  border-left: 1px dotted var(--border-color-strong);
+  color: var(--text-subtle);
   cursor: grab;
   touch-action: none;
 }
 
 .dragHandle svg {
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
 }
 
 .dragHandle:active {
@@ -411,7 +453,7 @@
   color: var(--text-primary);
 }
 
-/* Tapas still to rank: a photo grid, one tap adds */
+/* Tapas por colocar: rejilla de fotos, un toque añade */
 .pendingGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -420,11 +462,10 @@
 
 .pendingCard {
   position: relative;
-  background-color: var(--color-surface);
-  border: 2px solid var(--border-color);
-  border-radius: var(--radius-md);
   overflow: hidden;
-  box-shadow: var(--shadow-card);
+  background-color: var(--color-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
 }
 
 .pendingAdd {
@@ -432,9 +473,9 @@
   height: 100%;
   display: flex;
   flex-direction: column;
+  padding: 0;
   background: transparent;
   border: none;
-  padding: 0;
   text-align: left;
   font-family: inherit;
   color: inherit;
@@ -442,7 +483,7 @@
 }
 
 .pendingAdd:active {
-  background-color: var(--color-surface-active);
+  background-color: var(--color-surface-hover);
 }
 
 .pendingPhoto {
@@ -450,15 +491,18 @@
   aspect-ratio: 4 / 3;
   object-fit: cover;
   display: block;
-  background-color: var(--color-canvas);
+  background-color: var(--color-canvas-subtle);
 }
 
 .pendingPhotoEmpty {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-muted);
-  font-size: 12px;
+  color: var(--text-subtle);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .pendingBody {
@@ -466,30 +510,33 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
 
 .pendingPoints {
   position: absolute;
-  top: 8px;
-  left: 8px;
-  padding: 3px 9px;
-  border-radius: var(--radius-pill);
-  border: 2px solid var(--ink);
-  background-color: var(--accent-saffron);
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 15px;
-  line-height: 1.2;
+  top: 7px;
+  left: 7px;
+  padding: 2px 7px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--accent);
+  background-color: color-mix(in srgb, var(--color-canvas) 86%, transparent);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
 
 .pendingInfoBtn {
   position: absolute;
-  top: 2px;
-  right: 2px;
-  width: var(--tap);
-  height: var(--tap);
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -499,19 +546,18 @@
 }
 
 .pendingInfoBtn span {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background-color: var(--color-surface);
-  border: 2px solid var(--ink);
-  color: var(--ink);
+  width: 22px;
+  height: 22px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 15px;
-  font-style: italic;
+  border-radius: 50%;
+  border: 1px solid var(--border-color-strong);
+  background-color: color-mix(in srgb, var(--color-canvas) 82%, transparent);
+  color: var(--text-body);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
 }
 
 .pendingFicha {
@@ -519,11 +565,11 @@
 }
 
 .accordionContent {
-  background-color: var(--color-canvas-subtle);
-  border: 2px solid var(--border-color);
-  border-radius: var(--radius-sm);
   padding: var(--space-4);
-  font-size: 14px;
+  background-color: var(--color-canvas-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xs);
+  font-size: 13.5px;
   line-height: 1.55;
   color: var(--text-body);
 }
@@ -536,107 +582,119 @@
 }
 
 .authorText {
-  font-size: 13px;
-  color: var(--text-muted);
   margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-muted);
 }
 
-/* ---------- Sealed vote ---------- */
+/* ---------- Voto sellado ---------- */
 .sealedCard {
   position: relative;
   overflow: hidden;
+  padding: 36px 20px;
   text-align: center;
-  padding: 40px 20px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
   align-items: center;
+  gap: 14px;
 }
 
 .stamp {
-  width: 116px;
-  height: 116px;
-  border-radius: 50%;
-  border: 4px solid var(--accent-olive);
-  color: var(--accent-olive);
+  width: 104px;
+  height: 104px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 15px;
-  line-height: 1.05;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  transform: rotate(-9deg);
-  animation: stampIn 520ms var(--ease-bounce);
+  animation: stampIn 460ms var(--transition-smooth);
 }
 
 .stamp svg {
-  width: 30px;
-  height: 30px;
-  stroke-width: 3;
-  margin-bottom: 2px;
+  width: 22px;
+  height: 22px;
+  stroke-width: 2;
+  margin-bottom: 4px;
 }
 
 @keyframes stampIn {
-  0% { opacity: 0; transform: rotate(-9deg) scale(2.2); }
-  60% { opacity: 1; transform: rotate(-9deg) scale(0.92); }
-  100% { transform: rotate(-9deg) scale(1); }
+  0% { opacity: 0; transform: scale(1.6); }
+  100% { opacity: 1; transform: scale(1); }
 }
 
-/* ---------- Gala companion: the phone as a second screen ---------- */
+/* ---------- Segunda pantalla de la gala ---------- */
 .companionRank {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 5rem;
-  line-height: 0.95;
-  color: var(--accent-tomato);
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 4.6rem;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  color: var(--accent);
 }
 
 .companionRow {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
-  font-size: 15px;
+  padding: 8px 2px;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 14px;
   color: var(--text-body);
 }
 
+.companionRow:last-child {
+  border-bottom: none;
+}
+
 .companionRowOwn {
-  background-color: var(--accent-saffron-soft);
-  color: var(--ink);
-  font-weight: 700;
+  margin: 0 -8px;
+  padding: 8px 8px;
+  border-bottom: 1px solid var(--accent-line);
+  border-top: 1px solid var(--accent-line);
+  background-color: var(--accent-soft);
+  color: var(--text-primary);
+  font-weight: 500;
 }
 
 .companionNote {
-  background-color: var(--color-canvas);
-  border-radius: var(--radius-sm);
-  padding: 12px 14px;
-  font-size: 15px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color-strong);
+  background-color: var(--color-canvas-subtle);
+  border-radius: var(--radius-xs);
+  font-size: 13.5px;
+  line-height: 1.5;
   color: var(--text-body);
 }
 
 .companionNoteLive {
-  background-color: var(--pastel-yellow-bg);
-  color: var(--pastel-yellow-text);
+  border-color: var(--accent-line);
+  background-color: var(--accent-soft);
+  color: var(--text-primary);
 }
 
 .companionNoteAward {
-  background-color: var(--pastel-green-bg);
-  color: var(--pastel-green-text);
-  font-size: 16px;
-  animation: popBounce 420ms var(--ease-bounce);
+  border-color: var(--accent-line);
+  background-color: var(--accent-soft);
+  color: var(--text-primary);
+  font-size: 14.5px;
+  animation: noteIn 320ms var(--transition-smooth);
 }
 
-/* ---------- Tasting companion and private notes ---------- */
+/* ---------- Cata y notas privadas ---------- */
 .tastingPhoto {
   width: 100%;
   aspect-ratio: 16 / 10;
   object-fit: cover;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
 }
 
 .noteField {
@@ -647,9 +705,12 @@
 }
 
 .noteField span {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
 }
 
 .noteField textarea {
@@ -657,28 +718,29 @@
   padding: 10px 12px;
   font-family: var(--font-sans);
   font-size: 16px;
-  line-height: 1.4;
+  line-height: 1.45;
   color: var(--text-primary);
-  background-color: var(--color-surface);
-  border: 2px solid var(--border-color);
+  background-color: var(--color-canvas-subtle);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
   resize: vertical;
   outline: none;
 }
 
 .noteField textarea:focus {
-  border-color: var(--text-primary);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .notePreview {
+  margin-top: 2px;
+  max-width: 100%;
   font-size: 12px;
   font-style: italic;
   color: var(--text-muted);
-  margin-top: 2px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 100%;
 }
 
 @media (min-width: 560px) {
@@ -687,10 +749,10 @@
   }
 }
 
-/* Not ready yet: reads as a status line, not as a washed-out action */
+/* Todavía no se puede sellar: se lee como estado, no como acción apagada */
 .bottomBar > button:disabled {
   opacity: 1;
   background-color: var(--color-surface-active);
-  border-color: var(--border-color-strong);
+  border-color: var(--border-color);
   color: var(--text-muted);
 }

@@ -1,4 +1,5 @@
-/* Draw: a grid of turn cards that fills the screen. Stage units (cqw / cqh). */
+/* Sorteo y orden de salida: una retícula de turnos, sin nombres de plato (las tapas son secretas). */
+
 .draw {
   height: 100%;
   display: grid;
@@ -10,29 +11,31 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 3cqw;
-  padding: 3cqh 2.4cqw 0;
+  padding: 3.2cqh 2.4cqw 0;
 }
 
 .title {
-  margin-top: 1cqh;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(26px, 7.5cqh, 112px);
+  margin-top: 1.4cqh;
+  font-family: var(--font-serif);
+  text-wrap: balance;
+  font-weight: 400;
+  font-size: clamp(26px, 6.6cqh, 100px);
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.015em;
   color: var(--text-primary);
 }
 
 .lead {
-  max-width: 30cqw;
-  font-size: clamp(13px, 2.3cqh, 32px);
-  line-height: 1.35;
+  max-width: 34cqw;
+  font-size: clamp(11px, 1.9cqh, 26px);
+  line-height: 1.4;
   color: var(--text-muted);
   text-align: right;
 }
 
 .lead strong {
-  color: var(--accent-saffron);
+  font-weight: 500;
+  color: var(--text-body);
 }
 
 .grid {
@@ -40,8 +43,8 @@
   display: grid;
   grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
   grid-template-rows: repeat(var(--rows, 2), minmax(0, 1fr));
-  gap: 1.6cqh 1.2cqw;
-  padding: 2.4cqh 2.4cqw 3cqh;
+  gap: 1.2cqh 1cqw;
+  padding: 2.6cqh 2.4cqw 3cqh;
 }
 
 .card {
@@ -52,31 +55,58 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 1cqh;
-  padding: 2cqh 1.4cqw;
+  padding: 2cqh 1.3cqw;
   background-color: var(--color-surface);
-  border: 2px solid var(--border-color);
-  border-radius: 2.6cqh;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xs);
   overflow: hidden;
-  animation: cardIn 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: cardIn 420ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 
 @keyframes cardIn {
-  from { opacity: 0; transform: scale(0.86) rotate(-2deg); }
-  to { opacity: 1; transform: scale(1) rotate(0deg); }
+  from { opacity: 0; transform: translateY(1.6cqh); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .number {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(40px, 17cqh, 260px);
-  line-height: 0.82;
+  font-weight: 700;
+  font-size: clamp(38px, 15cqh, 230px);
+  line-height: 0.8;
   letter-spacing: -0.05em;
-  color: var(--accent-saffron);
+  color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
 
-.numberHidden {
-  color: var(--color-surface-active);
+/* Turno todavía sin sortear: una etiqueta arriba y el nombre en el centro de la tarjeta */
+.cardPending {
+  justify-content: center;
+  gap: 1.2cqh;
+}
+
+.turnPending {
+  position: absolute;
+  top: 2cqh;
+  left: 1.3cqw;
+  font-family: var(--font-mono);
+  font-size: clamp(9px, 1.4cqh, 20px);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+
+.cardPending .cardBody {
+  width: 100%;
+  text-align: center;
+}
+
+.cardPending .names {
+  font-size: clamp(20px, 4.2cqh, 64px);
+}
+
+.cardPending .meta {
+  color: var(--text-muted);
 }
 
 .cardBody {
@@ -84,10 +114,12 @@
 }
 
 .names {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(16px, 4cqh, 60px);
-  line-height: 1.05;
+  font-family: var(--font-serif);
+  text-wrap: balance;
+  font-weight: 400;
+  font-size: clamp(16px, 3.6cqh, 56px);
+  line-height: 1.06;
+  letter-spacing: -0.012em;
   color: var(--text-primary);
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -97,37 +129,44 @@
 
 .meta {
   margin-top: 0.8cqh;
-  font-size: clamp(11px, 2.1cqh, 30px);
-  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: clamp(9px, 1.5cqh, 22px);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
 }
 
 .cardControls {
   position: absolute;
-  top: 1.4cqh;
-  right: 1cqw;
+  top: 1.2cqh;
+  right: 0.7cqw;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
 .controlBtn {
-  width: 40px;
-  height: 34px;
-  background-color: var(--color-canvas-subtle);
-  border: 2px solid var(--border-color-strong);
-  border-radius: var(--radius-sm);
-  color: var(--text-primary);
-  font-size: 12px;
+  width: 34px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent;
+  border: 1px solid var(--border-color-strong);
+  border-radius: var(--radius-xs);
+  color: var(--text-muted);
+  font-size: 10px;
   cursor: pointer;
-  transition: background-color var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
 .controlBtn:hover {
-  background-color: var(--color-surface-active);
+  background-color: var(--color-surface-hover);
+  color: var(--text-primary);
 }
 
 .controlBtn:disabled {
-  opacity: 0.3;
+  opacity: 0.25;
   cursor: not-allowed;
 }
 
@@ -137,17 +176,23 @@
   bottom: 9cqh;
   transform: translateX(-50%);
   max-width: 80cqw;
-  background-color: var(--accent-saffron);
-  color: var(--on-accent);
-  padding: 12px 20px;
-  border-radius: var(--radius-pill);
-  font-size: 15px;
-  font-weight: 600;
-  box-shadow: var(--shadow-float);
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 10px;
+  padding: 12px 18px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--border-color-strong);
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+  border-radius: var(--radius-xs);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.4;
+  box-shadow: var(--shadow-float);
   z-index: 100;
+}
+
+.toast .icon {
+  color: var(--accent);
 }
 
 @media (max-width: 760px) {

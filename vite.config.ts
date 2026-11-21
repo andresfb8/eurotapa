@@ -8,6 +8,11 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    host: true
+    host: true,
+    watch: {
+      // Algunos editores guardan los ficheros con un directorio temporal oculto; el watcher de Vite
+      // lo intenta vigilar y revienta con EBUSY en Windows.
+      ignored: ['**/.*.tmpdir/**', '**/dist/**']
+    }
   }
 });

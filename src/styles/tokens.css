@@ -1,72 +1,108 @@
+/*
+ * EuroTapa · sistema visual «plató»
+ *
+ * Carbón cálido, lineas de un pixel y un solo acento: latón. La jerarquía la llevan la tipografía
+ * y el espacio, no las sombras ni los degradados. Todo lo que se lee de lejos (TV) y lo que se
+ * toca con el pulgar (móvil) comparten los mismos valores.
+ *
+ * Las variables con nombre histórico (--accent-saffron, --accent-tomato, --pastel-*, --font-serif,
+ * --shadow-sticker…) se mantienen como alias para que ningún módulo antiguo se rompa.
+ */
+
 :root {
-  /* Canvas & Surfaces: warm cream, like a paper tablecloth */
-  --color-canvas: #FFF4E3;
-  --color-canvas-subtle: #FFFAF1;
-  --color-surface: #FFFFFF;
-  --color-surface-hover: #FFF8EC;
-  --color-surface-active: #FCEBD0;
+  color-scheme: dark;
 
-  /* Structural Borders */
-  --border-color: #EBDDC5;
-  --border-color-strong: #CDBB9C;
-  --border-subtle: rgba(18, 18, 18, 0.08);
+  /* ---------- Lienzo y superficies ---------- */
+  --color-canvas: #12100D;
+  --color-canvas-subtle: #171411;
+  --color-surface: #1B1815;
+  --color-surface-hover: #211D19;
+  --color-surface-active: #2A251F;
 
-  /* Typography Colors */
-  --text-primary: #161514;
-  --text-body: #34312E;
-  --text-muted: #6E6862;
-  --text-subtle: #9C958E;
-  --text-inverse: #FFFFFF;
+  /* ---------- Líneas ---------- */
+  --border-color: #2C2722;
+  --border-color-strong: #453D33;
+  --border-subtle: rgba(245, 240, 231, 0.06);
+  --hairline: 1px solid var(--border-color);
 
-  /* Accents: tomato for actions, saffron for points and gold, olive for "done" */
-  --accent-tomato: #E8472B;
-  --accent-tomato-dark: #C2351C;
-  --accent-saffron: #FFB81F;
-  --accent-saffron-soft: #FFE08A;
-  --accent-olive: #5C8A3A;
-  --accent-burgundy: #B3261E;
+  /* ---------- Tinta ---------- */
+  --text-primary: #F5F0E7;
+  --text-body: #D2CBBF;
+  --text-muted: #938B7E;
+  --text-subtle: #6B6357;
+  --text-inverse: #14120F;
 
-  /* The colour of the main action and of what sits on top of it */
-  --accent: var(--accent-tomato);
-  --accent-hover: var(--accent-tomato-dark);
-  --on-accent: #FFFFFF;
-  --ink: #161514;
+  /* ---------- Acento: latón ---------- */
+  --accent-brass: #D9A24B;
+  --accent-brass-bright: #EBB96B;
+  --accent-brass-deep: #B3833A;
+  --accent: var(--accent-brass);
+  --accent-hover: var(--accent-brass-bright);
+  --on-accent: #16130E;
+  --accent-soft: rgba(217, 162, 75, 0.12);
+  --accent-line: rgba(217, 162, 75, 0.36);
 
-  /* Semantic pastels */
-  --pastel-red-bg: #FFE1DC;
-  --pastel-red-text: #B3261E;
-  --pastel-blue-bg: #DCEEFF;
-  --pastel-blue-text: #1B5E9E;
-  --pastel-green-bg: #E2F4D6;
-  --pastel-green-text: #2F6B1F;
-  --pastel-yellow-bg: #FFEDB8;
-  --pastel-yellow-text: #8A5A00;
+  /* ---------- Señal en directo ---------- */
+  --live: #DE5A43;
+  --live-soft: rgba(222, 90, 67, 0.14);
+  /* Texto de la se�al sobre el lienzo: no vale el rojo puro en los dos temas */
+  --live-text: #F2A08D;
 
-  /* Medals */
-  --medal-gold: #FFB81F;
-  --medal-silver: #C9CCD6;
-  --medal-bronze: #E39A5B;
+  /* ---------- Estados ---------- */
+  --state-ok: #9DBE7C;
+  --state-ok-bg: rgba(139, 178, 104, 0.13);
+  --state-warn: #E0B467;
+  --state-warn-bg: rgba(217, 162, 75, 0.13);
+  --state-danger: #E58C7C;
+  --state-danger-bg: rgba(214, 92, 71, 0.14);
+  --state-info-bg: rgba(150, 170, 190, 0.12);
+  --state-info: #AFC0CF;
 
-  /* Font Families. --font-serif is kept as the name for headings and dish names. */
-  --font-display: 'Bricolage Grotesque', 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-serif: var(--font-display);
-  --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+  /* ---------- Alias históricos ---------- */
+  --accent-tomato: var(--live);
+  --accent-tomato-dark: #C24E39;
+  --accent-saffron: var(--accent-brass);
+  --accent-saffron-soft: rgba(217, 162, 75, 0.22);
+  --accent-olive: var(--state-ok);
+  --accent-burgundy: #8E3B2C;
+  --ink: #0C0B09;
+
+  --pastel-red-bg: var(--state-danger-bg);
+  --pastel-red-text: var(--state-danger);
+  --pastel-blue-bg: var(--state-info-bg);
+  --pastel-blue-text: var(--state-info);
+  --pastel-green-bg: var(--state-ok-bg);
+  --pastel-green-text: var(--state-ok);
+  --pastel-yellow-bg: var(--state-warn-bg);
+  --pastel-yellow-text: var(--state-warn);
+
+  /* ---------- Medallas ---------- */
+  --medal-gold: #D9A24B;
+  --medal-silver: #C3C8D2;
+  --medal-bronze: #BC8355;
+
+  /* ---------- Tipografía ---------- */
+  --font-display: 'Archivo', 'Geist', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  --font-serif: 'Instrument Serif', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  --font-editorial: var(--font-serif);
+  --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
   --font-mono: 'Geist Mono', 'SF Mono', Menlo, monospace;
 
-  /* Radii */
-  --radius-xs: 6px;
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 22px;
+  /* ---------- Radios: contenidos, casi rectos ---------- */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
   --radius-pill: 9999px;
 
-  /* "Sticker" shadows: hard, offset, no blur */
-  --shadow-sticker: 0 3px 0 var(--ink);
-  --shadow-sticker-pressed: 0 1px 0 var(--ink);
-  --shadow-card: 0 2px 0 var(--border-color);
-  --shadow-float: 0 12px 32px rgba(18, 18, 18, 0.16);
+  /* ---------- Elevación: línea, no sombra ---------- */
+  --shadow-sticker: none;
+  --shadow-sticker-pressed: none;
+  --shadow-card: none;
+  --shadow-float: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --shadow-hair-top: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 
-  /* Spacing */
+  /* ---------- Espaciado ---------- */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -77,118 +113,115 @@
   --space-10: 40px;
   --space-12: 48px;
 
-  /* Touch targets */
+  /* Objetivo táctil */
   --tap: 48px;
 
-  /* Transitions */
-  --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-smooth: 300ms cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-rank: 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* ---------- Movimiento: corto, sin rebote ---------- */
+  --transition-fast: 130ms cubic-bezier(0.2, 0, 0, 1);
+  --transition-smooth: 240ms cubic-bezier(0.2, 0, 0, 1);
+  --transition-rank: 420ms cubic-bezier(0.2, 0, 0, 1);
+  --ease-bounce: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ---------- Escenario (TV) ---------- */
+  --stage-top: #16130F;
+  --control-bar: rgba(9, 8, 6, 0.55);
+  --hero-max: var(--accent-brass-bright);
+  --hero-max-shadow: rgba(217, 162, 75, 0.35);
 }
 
 /*
- * TV stage, cooking-show style: charcoal studio, steel greys, and a flame that goes from amber to
- * red. No purple anywhere. Photos and points are what carry the colour.
- * The gala runs with the room lights half on, so the background is charcoal rather than black
- * and secondary text is kept bright: a darker screen washes out and loses contrast.
+ * Escenario oscuro: el aspecto por defecto de la TV. Un punto más profundo que la interfaz para
+ * que el marcador y las cifras floten sobre el negro del salón.
  */
 [data-theme='tv'] {
-  --color-canvas: #1C1C20;
-  --color-canvas-subtle: #25252A;
-  --color-surface: #2D2D33;
-  --color-surface-hover: #37373E;
-  --color-surface-active: #42424A;
+  --color-canvas: #0E0C0A;
+  --color-canvas-subtle: #15120F;
+  --color-surface: #191613;
+  --color-surface-hover: #201C18;
+  --color-surface-active: #282219;
 
-  --border-color: #4A4A53;
-  --border-color-strong: #6A6A75;
-  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-color: #2A2520;
+  --border-color-strong: #474036;
 
-  --text-primary: #FFFFFF;
-  --text-body: #E9E7E4;
-  --text-muted: #CBC8C3;
-  --text-subtle: #A19E99;
-  --text-inverse: #1C1C20;
+  --text-primary: #F7F2E9;
+  --text-body: #D6CFC3;
+  --text-muted: #9A9184;
+  --text-subtle: #6F6759;
 
-  /* The flame: orange for points and highlights, red for "on air" and the hottest moments */
-  --accent-saffron: #FF7A1A;
-  --accent-saffron-soft: #FFB36B;
-  --accent-tomato: #E3261C;
+  --accent-brass: #DFA84F;
+  --accent-brass-bright: #F0BE70;
+  --accent: var(--accent-brass);
+  --accent-hover: var(--accent-brass-bright);
 
-  --accent: var(--accent-saffron);
-  --accent-hover: #FF9240;
-  --on-accent: #111111;
-  --ink: #000000;
-
-  --pastel-red-bg: rgba(227, 38, 28, 0.22);
-  --pastel-red-text: #FF8F86;
-  --pastel-blue-bg: rgba(255, 255, 255, 0.1);
-  --pastel-blue-text: #E9E7E4;
-  --pastel-green-bg: rgba(120, 200, 90, 0.2);
-  --pastel-green-text: #A9E28C;
-  --pastel-yellow-bg: rgba(255, 122, 26, 0.2);
-  --pastel-yellow-text: #FFB36B;
-
-  --medal-gold: #FFB21E;
-  --medal-silver: #D4D6DB;
-  --medal-bronze: #D98A4E;
-
-  --shadow-card: none;
-  --shadow-float: 0 18px 50px rgba(0, 0, 0, 0.6);
-
-  /* Stage-only values */
-  --stage-top: #24242A;
-  --control-bar: rgba(0, 0, 0, 0.45);
-  --hero-max: #FFFFFF;
-  --hero-max-shadow: var(--accent-tomato);
+  --stage-top: #14110D;
+  --control-bar: rgba(0, 0, 0, 0.5);
+  --hero-max: #F7F2E9;
+  --hero-max-shadow: rgba(223, 168, 79, 0.4);
 
   background-color: var(--color-canvas);
   color: var(--text-body);
 }
 
 /*
- * Light TV stage (the default): the same cream as the phones. It holds its contrast with the room
- * lights on, which a dark screen does not. Accents are deepened so big numbers stay readable on
- * a light background.
+ * Escenario claro: papel cálido para salas con las luces encendidas. Misma retícula y misma
+ * tipografía, con el latón bajado a un ocre que aguanta el contraste sobre blanco.
  */
 [data-theme='tv-light'] {
-  --color-canvas: #FFF4E3;
-  --color-canvas-subtle: #FFF9EE;
-  --color-surface: #FFFFFF;
-  --color-surface-hover: #FFF8EC;
-  --color-surface-active: #FBE7C6;
+  --color-canvas: #F1ECE3;
+  --color-canvas-subtle: #E9E3D8;
+  --color-surface: #FBF8F2;
+  --color-surface-hover: #F5EFE4;
+  --color-surface-active: #EDE5D7;
 
-  --border-color: #E4D2B3;
-  --border-color-strong: #BFA983;
+  --border-color: #D9D1C3;
+  --border-color-strong: #B4A895;
 
-  --text-primary: #161514;
-  --text-body: #2E2B28;
-  --text-muted: #5E5852;
-  --text-subtle: #857E77;
+  --text-primary: #15130F;
+  --text-body: #3B362D;
+  --text-muted: #6D6558;
+  --text-subtle: #8C8474;
+  --text-inverse: #FBF8F2;
 
-  --accent-saffron: #DB5A00;
-  --accent-saffron-soft: #FFD7B0;
-  --accent-tomato: #D42A1C;
+  --accent-brass: #A2681D;
+  --accent-brass-bright: #8A5713;
+  --accent-saffron: #A2681D;
+  --accent-tomato: #B8402B;
+  --accent: var(--accent-brass);
+  --accent-hover: var(--accent-brass-bright);
+  --on-accent: #FFF8EC;
+  --ink: #15130F;
 
-  --accent: var(--accent-saffron);
-  --accent-hover: #C24F00;
-  --on-accent: #FFFFFF;
-  --ink: #161514;
+  --accent-soft: rgba(162, 104, 29, 0.1);
+  --accent-line: rgba(162, 104, 29, 0.3);
+  --live: #B8402B;
+  --live-soft: rgba(184, 64, 43, 0.1);
+  --live-text: #9E3524;
 
-  --pastel-yellow-bg: #FFE3C2;
-  --pastel-yellow-text: #9A3F00;
+  --state-ok: #4F7130;
+  --state-ok-bg: #E4EDD8;
+  --state-warn: #8A5A00;
+  --state-warn-bg: #F6E7C6;
+  --state-danger: #A63825;
+  --state-danger-bg: #F7DFD8;
+  --state-info: #2E5A7E;
+  --state-info-bg: #DFE9F2;
+  --pastel-red-text: var(--state-danger);
+  --pastel-red-bg: var(--state-danger-bg);
+  --pastel-yellow-text: var(--state-warn);
+  --pastel-yellow-bg: var(--state-warn-bg);
+  --pastel-green-text: var(--state-ok);
+  --pastel-green-bg: var(--state-ok-bg);
 
-  --medal-gold: #C98600;
-  --medal-silver: #7F8590;
-  --medal-bronze: #B0612A;
+  --medal-gold: #9A6210;
+  --medal-silver: #6F7681;
+  --medal-bronze: #92552A;
 
-  --shadow-card: none;
-  --shadow-float: 0 18px 40px rgba(18, 18, 18, 0.18);
+  --shadow-float: 0 24px 50px rgba(21, 19, 15, 0.18);
 
-  --stage-top: #FFFBF4;
-  --control-bar: rgba(22, 21, 20, 0.06);
-  --hero-max: var(--accent-tomato);
-  --hero-max-shadow: var(--accent-saffron-soft);
+  --stage-top: #F6F1E8;
+  --control-bar: rgba(21, 19, 15, 0.04);
+  --hero-max: #7C4A0C;
+  --hero-max-shadow: rgba(162, 104, 29, 0.28);
 
   background-color: var(--color-canvas);
   color: var(--text-body);

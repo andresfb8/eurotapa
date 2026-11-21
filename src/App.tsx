@@ -112,6 +112,7 @@ export function App() {
             members={state.members}
             votedCount={Object.keys(state.votes).length}
             totalVoters={state.members.length}
+            voteMode={voteMode}
             canControl={canControl}
             onStartGala={() => setPhase('GALA_TV')}
           />

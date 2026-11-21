@@ -146,8 +146,10 @@ const ORGANIZER: Item[] = [
 
 function Section({ label, items }: { label: string; items: Item[] }) {
   return (
-    <section style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-      <h3 style={{ fontSize: '1.15rem' }}>{label}</h3>
+    <section style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+      <h3 style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 500, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--text-subtle)' }}>
+        {label}
+      </h3>
       {items.map((item, index) => (
         <div
           key={item.title}
@@ -156,32 +158,33 @@ function Section({ label, items }: { label: string; items: Item[] }) {
             gap: '12px',
             padding: '12px 14px',
             backgroundColor: 'var(--color-canvas-subtle)',
-            borderRadius: 'var(--radius-sm)',
-            border: '2px solid var(--border-color)'
+            borderRadius: 'var(--radius-xs)',
+            border: '1px solid var(--border-color)'
           }}
         >
           <span
             style={{
               flexShrink: 0,
-              width: '28px',
-              height: '28px',
-              borderRadius: '50%',
-              backgroundColor: 'var(--accent-saffron)',
-              border: '2px solid var(--ink)',
-              color: '#161514',
+              width: '24px',
+              height: '24px',
+              borderRadius: 'var(--radius-xs)',
+              backgroundColor: 'var(--accent-soft)',
+              border: '1px solid var(--accent-line)',
+              color: 'var(--accent)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontFamily: 'var(--font-display)',
-              fontWeight: 800,
-              fontSize: '14px'
+              fontFamily: 'var(--font-mono)',
+              fontWeight: 500,
+              fontSize: '10.5px',
+              lineHeight: 1
             }}
           >
             {index + 1}
           </span>
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: '2px' }}>{item.title}</div>
-            <p style={{ color: 'var(--text-body)', fontSize: '14px', lineHeight: 1.5 }}>{item.body}</p>
+            <div style={{ fontWeight: 500, color: 'var(--text-primary)', marginBottom: '2px', fontSize: '14.5px' }}>{item.title}</div>
+            <p style={{ color: 'var(--text-body)', fontSize: '13.5px', lineHeight: 1.55 }}>{item.body}</p>
           </div>
         </div>
       ))}
@@ -198,7 +201,8 @@ export function RulesModal({ onClose, audience = 'participant' }: RulesModalProp
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(18, 18, 18, 0.55)',
+        backgroundColor: 'rgba(8, 7, 5, 0.7)',
+        backdropFilter: 'blur(3px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -213,29 +217,33 @@ export function RulesModal({ onClose, audience = 'participant' }: RulesModalProp
         className="card"
         style={{
           width: '100%',
-          maxWidth: '620px',
+          maxWidth: '640px',
           maxHeight: '92dvh',
           overflowY: 'auto',
           display: 'flex',
           flexDirection: 'column',
-          gap: '20px',
-          borderColor: 'var(--ink)',
+          gap: '22px',
           boxShadow: 'var(--shadow-float)'
         }}
       >
         <div className="flex items-center justify-between" style={{ gap: '12px' }}>
           <div style={{ minWidth: 0 }}>
             <span className="badge badge-yellow">Normativa y ayuda</span>
-            <h2 style={{ fontSize: '1.7rem', marginTop: '4px' }}>Cómo funciona EuroTapa</h2>
+            <h2 style={{ fontFamily: 'var(--font-serif)', fontWeight: 400, fontSize: '1.9rem', marginTop: '6px' }}>
+              Cómo funciona EuroTapa
+            </h2>
           </div>
           <button
             type="button"
             className="btn btn-secondary btn-sm"
-            style={{ flexShrink: 0, minWidth: '44px', minHeight: '44px' }}
+            style={{ flexShrink: 0, minWidth: '40px', minHeight: '40px', padding: 0 }}
             onClick={onClose}
             aria-label="Cerrar normativa"
           >
-            ✕
+            <svg className="icon" viewBox="0 0 24 24">
+              <line x1="6" y1="6" x2="18" y2="18" />
+              <line x1="18" y1="6" x2="6" y2="18" />
+            </svg>
           </button>
         </div>
 

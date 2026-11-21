@@ -1,88 +1,235 @@
-# EuroTapa — Documento de Especificación y Diseño del Sistema
+# EuroTapa — Sistema de diseño «Plató»
 
-> **Gala gastronómica y sistema de puntuación en vivo estilo Eurovisión para concursos de tapas entre amigos.**  
-> Aplicando los principios estéticos y directrices de diseño de `brandkit` y `minimalist-ui`.
-
----
-
-## 1. Resumen Ejecutivo y Entendimiento del Problema
-
-* **Objetivo**: Proporcionar una plataforma web colaborativa en tiempo real para organizar, presentar y evaluar concursos gastronómicos/tapas entre amigos con la emoción y dinámica de la gala de Eurovisión.
-* **Público Objetivo**: Grupos de amigos (10 a 25 comensales/cocineros) reunidos presencialmente, acompañados de una pantalla central (Smart TV o proyector) y el organizador (Superadmin).
-* **Flujo Operativo**:
-  1. **Sorteo de Degustación**: Sorteo interactivo animado en la TV que fija el orden en el que se cocinarán y probarán las tapas, con exportación directa para compartir por WhatsApp.
-  2. **Presentación de Fichas (Cata)**: Durante la cena, la TV proyecta la foto, ingredientes y descripción de la tapa que se está degustando.
-  3. **Votación Móvil**: Tras probar todas las tapas, los participantes entran desde su móvil con su PIN para repartir sus votos (de $N-1$ hasta 1) sin votar por su propia tapa.
-  4. **Gran Gala en Vivo**: El superadmin avanza la revelación votante a votante; la TV muestra los puntos otorgados y reordena el ranking general en tiempo real con animaciones fluidas hasta coronar el podio.
+> Concurso de tapas entre amigos con votación desde el móvil y gala en directo en la pantalla
+> grande. Este documento es la autoridad visual del proyecto: si el código y este documento no
+> coinciden, se corrige el código.
 
 ---
 
-## 2. Dirección de Diseño e Identidad Visual ("fiesta")
+## 1. Producto
 
-> Rama `rediseno-fiesta`. Sustituye a la dirección editorial minimalista anterior (fondo hueso,
-> serif fina y pasteles desaturados), que sigue en `master`.
-
-Una cena entre amigos, no una revista: color, tipografía con carácter y botones que apetece pulsar.
-
-* **Paleta** (`src/styles/tokens.css`):
-  * Lienzo crema cálido `#FFF4E3`, superficies blancas, tinta carbón neutra `#161514`.
-  * Acentos saturados: **tomate** `#E8472B` (acción principal), **azafrán** `#FFB81F` (puntos,
-    líder, oro) y **oliva** `#5C8A3A` (confirmado).
-  * Pasteles semánticos más vivos para avisos y estados.
-* **Tema TV**, con dos aspectos que elige el organizador en el panel (`ContestState.tvTheme`):
-  * **Claro** (`[data-theme="tv-light"]`, por defecto): el mismo crema de los móviles, con los
-    acentos oscurecidos (naranja `#DB5A00`, rojo `#D42A1C`) para que las cifras grandes se lean
-    sobre fondo claro. Es el que aguanta con las luces de la sala encendidas.
-  * **Oscuro** (`[data-theme="tv"]`): gris carbón estilo plató de concurso de cocina, con una
-    "llama" que va del naranja `#FF7A1A` al rojo `#E3261C`. Para salas a oscuras o en penumbra.
-  * Sin morados en ninguno de los dos. El color lo ponen las fotos y las cifras.
-* **Tipografía**: titulares, nombres de plato y cifras grandes en `Bricolage Grotesque` (700–800);
-  cuerpo en `Geist`; etiquetas y contadores pequeños en `Geist Mono`.
-* **Forma**: radios de 10–22px, botones píldora con sombra dura desplazada ("pegatina"), bordes de
-  2px. Animaciones cortas con rebote; todo respeta `prefers-reduced-motion`.
-* **Móvil**: objetivos táctiles de 48px, acción principal fija abajo y al alcance del pulgar,
-  confirmaciones como hoja inferior, textos de 16px para que el teléfono no haga zoom.
-* **TV (monitor de 27")**: cada pantalla ocupa el 100% del monitor sin scroll. El escenario es un
-  contenedor de tamaño y todo se mide en `cqw` / `cqh`, así que se ve igual en 1920×1080 y en
-  2560×1440. Los controles del organizador van en una barra inferior que la TV pública no muestra.
-* **Restricciones**:
-  * Sin emojis en la interfaz; iconos SVG (`Icons.tsx`) y confeti en CSS (`Confetti.tsx`).
-  * Sin degradados chillones sobre el contenido: solo halos suaves de fondo.
+- **Qué es**: la web que organiza una cena-concurso. Cada equipo cocina una tapa secreta, la
+  pantalla del salón la presenta cuando llega su turno y cada persona reparte sus puntos desde su
+  móvil. Después, la gala revela los votos jurado a jurado, como en Eurovisión.
+- **Quién la usa**: grupos de 8–25 personas, en el salón de una casa, con una TV o proyector y un
+  organizador que lleva el mando desde el móvil.
+- **Superficies**:
+  - **TV del salón** (`/tv` o enlace TV): solo muestra. Sin controles, sin scroll, se lee a 4 metros.
+  - **Móvil del participante**: ficha secreta, cata, papeleta y segunda pantalla de la gala.
+  - **Mando del organizador**: fases, sorteo, equipos, configuración de la gala y accesos.
+- **Stack**: React 19 + TypeScript + Vite, CSS Modules sobre tokens, Firebase (Firestore) para la
+  sincronización en tiempo real. Modo sandbox (`npm run dev:sandbox`) para probar sin tocar datos.
 
 ---
 
-## 3. Arquitectura Técnica
+## 2. Dirección de diseño
 
-* **Frontend**: SPA basada en React + TypeScript (con Vite) y CSS modular puro.
-* **Backend y Sincronización**: Firebase (Firestore / Realtime Database + Storage/DataURLs comprimidas en cliente para fotografías de tapas).
-* **Rutas de la Aplicación**:
-  * `/tv`: Modo Pantalla Completa para proyector o Smart TV. Subscripción en tiempo real a los cambios de estado.
-  * `/votar`: Interfaz móvil táctil para los participantes (login por PIN, ficha de tapa, selector de votos).
-  * `/admin`: Mando de control protegido por contraseña para el organizador.
+**Un plató de televisión sobrio, no una fiesta de cumpleaños.** Carbón cálido, líneas de un píxel y
+un único acento —latón— para los puntos y las cifras. La jerarquía la llevan la tipografía, la
+escala y el espacio; no las sombras, ni los degradados, ni los bordes gruesos.
 
----
+Sustituye a la dirección anterior («fiesta»: crema, tomate y azafrán, sombras de pegatina), que se
+conserva en la rama `rediseno-fiesta`. Aquella trataba el producto como un cartel; esta lo trata
+como un programa de televisión bien producido.
 
-## 4. Registro de Decisiones de Diseño (Decision Log)
+Principios:
 
-| ID | Decisión | Alternativas | Justificación |
-| :--- | :--- | :--- | :--- |
-| **DEC-01** | Arquitectura en tiempo real móvil $\leftrightarrow$ TV | Local/offline, WebSockets | Firebase garantiza sincronización instantánea (<50ms) sin coste ni mantenimiento de servidores. |
-| **DEC-02** | Regla estricta Eurovisión | Voto libre | Bloqueo de auto-voto en cliente y base de datos para garantizar imparcialidad total. |
-| **DEC-03** | Dirección estética "fiesta": crema, tomate y azafrán, con TV oscura | Estilo editorial minimalista (el anterior) | Es una cena entre amigos: más color y carácter, votación cómoda con el pulgar y una TV que se lee de lejos. |
-| **DEC-04** | Estado de gala sincronizado en el documento | Coordinación local WebRTC | El admin muta `gala.votanteActualIndex` y la TV reacciona de forma determinista y sin desincronizaciones. |
-| **DEC-05** | Formato de votación con contador de puntos libres | Desplegable numérico sin guía | Evita duplicar puntuaciones y orienta al usuario en tiempo real sobre qué puntos le quedan por asignar. |
-| **DEC-06** | Exportación de texto para WhatsApp | Generar solo imagen | Un texto formateado es universal, se lee rápido en cualquier móvil y no depende de compresión de imagen. |
-| **DEC-07** | Subida dual de fotos con compresión en el cliente | Solo admin o almacenamiento sin comprimir | Da total flexibilidad para que cada uno presuma de su plato, garantiza carga inmediata y no satura el ancho de banda. |
-| **DEC-08** | Visualización combinada (Ranking + Foto activa) | Pantallas separadas para foto y ranking | Permite a los asistentes ver la foto de la tapa premiada mientras observan cómo su barra sube puestos en el marcador general. |
-| **DEC-09** | Ficha completa (Nombre, foto, ingredientes, descripción) | Solo nombre y foto | Enriquece la experiencia de degustación, ayuda a personas con alergias y sirve de "chuleta" visual al votar. |
-| **DEC-10** | Modo Degustación en TV previo a la votación | Solo usar la TV para los resultados | Da protagonismo a cada participante mientras presenta y sirve su plato. |
-| **DEC-11** | Criterio de desempate por máxima puntuación | Sorteo aleatorio de desempate | Respeta la fidelidad del formato Eurovisión y premia a la tapa que más apasionó a los comensales. |
-| **DEC-12** | Cierre forzoso de votación por el Admin | Bloquear la app hasta recibir el 100% de votos | Evita que un fallo de conexión o un olvido arruine el clímax de la fiesta. |
+1. **La foto es el contenido; la interfaz es el marco.** Láminas a sangre, con un pie de foto
+   discreto. Nada de velos que laven la imagen.
+2. **Una sola idea por pantalla.** En la TV, la cifra o el nombre del plato; en el móvil, la
+   siguiente acción.
+3. **Línea antes que sombra.** Las superficies se separan con `1px` y con espacio, nunca con
+   elevación falsa ni degradados sobre el contenido.
+4. **El acento es información.** El latón marca puntos, cifras y la acción principal. El rojo de
+   señal se reserva para «en directo / votación abierta». Nada más se colorea.
+5. **Sin emojis en la interfaz.** Iconos SVG (`Icons.tsx`) y confeti en CSS, solo latón, hueso y
+   cobre.
 
 ---
 
-## 5. Casos Límite y Robustez
+## 3. Fundamentos
 
-1. **Persistencia y Resiliencia**: Si el navegador de la TV se recarga o pierde conexión puntualmente, la suscripción en tiempo real recupera el estado exacto de la gala sin reiniciar la puntuación.
-2. **Desempates Automáticos**: Cálculo ponderado en caso de empate según el número de puntuaciones máximas recibidas.
-3. **Optimización Móvil**: Interfaz optimizada para pantallas táctiles con botones amplios, confirmación previa al sellado del voto y validación en tiempo real de puntuaciones faltantes.
+### 3.1 Color (`src/styles/tokens.css`)
+
+| Rol | Token | Valor |
+| --- | --- | --- |
+| Lienzo | `--color-canvas` | `#12100D` |
+| Superficie | `--color-surface` | `#1B1815` |
+| Superficie elevada / activa | `--color-surface-active` | `#2A251F` |
+| Línea | `--border-color` / `--border-color-strong` | `#2C2722` / `#453D33` |
+| Tinta | `--text-primary` / `--text-body` / `--text-muted` | `#F5F0E7` / `#D2CBBF` / `#938B7E` |
+| Acento | `--accent` (`--accent-brass`) | `#D9A24B` |
+| Sobre el acento | `--on-accent` | `#16130E` |
+| Señal en directo | `--live` | `#DE5A43` |
+| Estados | `--state-ok` / `--state-warn` / `--state-danger` | `#9DBE7C` / `#E0B467` / `#E58C7C` |
+
+- Los estados usan siempre **fondo translúcido + texto del mismo tono**, nunca bloques saturados.
+- Los nombres históricos (`--accent-saffron`, `--accent-tomato`, `--pastel-*`, `--medal-*`) siguen
+  existiendo como alias: ningún módulo antiguo se rompe y el re-skin es global.
+- **Temas de la TV** (`ContestState.tvTheme`):
+  - `dark` (`[data-theme='tv']`, **por defecto**): escenario un punto más profundo que la interfaz,
+    para sala a media luz o a oscuras.
+  - `light` (`[data-theme='tv-light']`): papel hueso cálido con el latón bajado a ocre, para salas
+    con todas las luces encendidas. Se elige en el mando del organizador.
+
+### 3.2 Tipografía
+
+| Familia | Uso | Pesos |
+| --- | --- | --- |
+| **Archivo** (`--font-display`) | Cifras del marcador, números de turno, botones de la TV | 500–700, `tabular-nums` |
+| **Instrument Serif** (`--font-serif`, `--font-editorial`) | Nombre del plato, nombre del jurado, títulos de pantalla | 400 (nunca en negrita sintética) |
+| **Geist** (`--font-sans`) | Interfaz, párrafos, mando del organizador | 300–600 |
+| **Geist Mono** (`--font-mono`) | Micro-etiquetas, horas, PINs, cifras pequeñas | 400–500 |
+
+Reglas:
+
+- Micro-etiqueta (`.micro`, `.kicker`, `.label`): mono, `10–11px`, `letter-spacing: .16–.22em`,
+  mayúsculas, color `--text-muted` o `--text-subtle`.
+- Titulares serif con `text-wrap: balance` para evitar palabras huérfanas.
+- Cifras siempre con `font-variant-numeric: tabular-nums`.
+- En la TV todo se mide en `cqw` / `cqh` con `clamp()`: la composición es idéntica en 1920×1080,
+  2560×1440 y dentro de la pestaña «Ver en TV».
+
+### 3.3 Forma y movimiento
+
+- Radios: `2px` (etiquetas y chips), `4px` (botones, tarjetas), `8–12px` (paneles). Nada de
+  píldoras salvo contadores de progreso y el punto de «en directo».
+- Sin sombras de pegatina. Elevación solo en hojas y diálogos (`--shadow-float`).
+- Movimiento corto y sin rebote: `130ms` / `240ms` con `cubic-bezier(.2,0,0,1)`. Todo respeta
+  `prefers-reduced-motion` (que además apaga el confeti).
+- Se animan `transform` y `opacity`. El ancho nunca se anima: las barras se escalan con
+  `transform: scaleX()` y origen a la izquierda.
+
+### 3.4 Componentes base (`src/styles/main.css`)
+
+`.btn` (`-primary` latón, `-secondary` contorno, `-ghost`, `-danger`, `-sm`), `.card`, `.panel`,
+`.badge` (`-green`, `-yellow`, `-blue`, `-red`, `-neutral`), `.input` / `.select`, `.micro`,
+`.label`, `.icon`, `.confetti`. Altura táctil mínima 44px (48px en el móvil del participante).
+
+---
+
+## 4. La TV del salón
+
+- Ocupa el 100 % del monitor, **sin scroll**, con `container-type: size` en el escenario.
+- La TV pública no tiene controles: un raíl fino aparece solo al mover el ratón (pantalla completa,
+  cerrar). Cuando el organizador abre «Ver en TV», el mismo escenario muestra la barra de mando
+  inferior.
+- Composición por pantalla:
+  - **Sorteo** (`DrawView`): rejilla de turnos. Antes del sorteo cada tarjeta es una plaza con
+    «Turno por sortear» arriba y el equipo centrado; después, número a dos dígitos en latón,
+    nombre en serif y hora en mono.
+  - **Degustación** (`TastingView`): lámina a sangre a la izquierda (56 %); a la derecha, etiqueta
+    «En la mesa ahora», turno enorme, equipo, nombre del plato, descripción e ingredientes.
+  - **Votación** (`VotingTVView`): la tapa como lámina con pie de foto (`TAPA 02` + equipo) y, a la
+    derecha, el marcador de la votación: estado (abierto/cerrado), papeletas selladas `5/13`, modo
+    de voto, reparto `7·6·5·4·3·2·1` una barra por papeleta, ficha del plato y tira de tapas con la
+    que está en pantalla.
+  - **Gala** (`GalaTVView`): marcador a la izquierda —filas de un píxel, rango, miniatura, nombre
+    en serif, puntos en Archivo— y el jurado en el aire a la derecha, con la última revelación
+    (+puntos) y lo ya entregado.
+  - **Podio** (`PodiumView`): tres pedestales (2º · 1º · 3º) alineados por arriba con el pedestal
+    anclado al suelo; el primero en latón macizo. Clasificación completa en la columna lateral.
+
+---
+
+## 5. El móvil del participante
+
+- Una columna de 620px como máximo, objetivos de 44–48px y la acción principal fija abajo, al
+  alcance del pulgar (`.bottomBar`), con 104px de aire para que nada quede tapado.
+- Progreso del voto pegado arriba: `0/7`, la frase que dice qué toca y una barra por tapa.
+- Papeleta: las tapas ordenadas son filas con miniatura, puntos en la esquina y nombre en serif;
+  las que faltan, una rejilla de fotos con `+7`.
+- Estados: ficha secreta plegable, voto sellado (sello circular en latón), votación cerrada y
+  segunda pantalla de la gala (puesto propio en serif, puntos recibidos y clasificación en vivo).
+
+---
+
+## 6. El mando del organizador
+
+- Cabecera fija con marca, conmutador `Mando / Ver en TV`, fase y ayuda. El conmutador es un raíl
+  segmentado con etiquetas mono, no dos píldoras.
+- Una columna de paneles con línea fina: fase, configuración de la gala (modo de revelado, tipo de
+  voto, aspecto de la TV), métricas, sorteo y horario, equipos.
+- Avisos (PIN por defecto, nube caída, servidor local) con fondo translúcido del estado y borde del
+  mismo tono.
+
+---
+
+## 7. Accesibilidad
+
+- Contraste mínimo AA sobre el lienzo: `--text-body` sobre `--color-canvas` supera 9:1; el latón se
+  usa para cifras grandes y nunca para párrafos.
+- Foco visible propio (`:focus-visible`, 2px latón con separación) en todos los controles.
+- Estados con texto, no solo color (`«Votación cerrada»`, `«Falta foto»`).
+- `aria-*` en barras de progreso, pestañas y diálogos; la tira de miniaturas de la TV va
+  `aria-hidden` porque duplica información ya escrita.
+
+---
+
+## 8. Arreglos de la pantalla de votación en TV
+
+Fallos detectados en la versión anterior y cómo quedan:
+
+1. **Etiqueta gigante «TAPA 3»** que se comía la foto y se cortaba contra el borde → sustituida por
+   un pie de foto (`TAPA 02` + equipo) sobre un velo inferior, legible y sin tapar el plato.
+2. **Contador `3/3` con el total diminuto y una leyenda a la derecha que rompía en dos líneas
+   mayúsculas** → el contador es ahora una cifra grande con su etiqueta encima, el modo de voto al
+   lado y el reparto completo como escala numérica.
+3. **«TODOS HAN VOTADO» conviviendo con la etiqueta roja «Votación en curso»** → dos estados
+   explícitos: «Votación abierta» (señal) y «Votación cerrada» (latón), con el aviso de que la gala
+   puede empezar.
+4. **Degradado que lavaba el 30 % derecho de la foto** → fuera; solo queda un velo inferior para el
+   pie de foto y una línea de separación.
+5. **Foto sin marco ni jerarquía, con animación de escala agresiva** → lámina a sangre con borde
+   derecho y entrada de 640ms suave.
+6. **Miniaturas de 9cqh, apagadas e ilegibles** → tira de fotogramas de 8.2cqh con marco de latón en
+   la activa, y «10 s por tapa» como expectativa del carrusel.
+7. **Texto de altura fija que se recortaba** (título y descripción con `overflow: hidden` y sin
+   reserva) → zonas de rejilla con `minmax(0,1fr)`, límites de línea explícitos y hasta cuatro
+   ingredientes más un contador `+n`.
+8. **Botón «Comenzar la Gran Gala» activo sin ningún voto** → deshabilitado con el texto
+   «Esperando votos».
+9. **El contador sumaba papeletas de personas que ya no existen** → se acota al total de jurados y
+   se lee «papeletas selladas», con el modo combinado indicado aparte.
+10. **Sin estado para una lista de tapas vacía** → pantalla propia en lugar de un marco en blanco.
+11. **Aspecto claro por defecto con textos pensados para fondo oscuro** → el tema oscuro es el
+    predeterminado y el claro es una variante de papel coherente; el selector del mando ya no miente
+    sobre cuál está activo.
+
+---
+
+## 9. Registro de decisiones
+
+| ID | Decisión | Alternativas | Por qué |
+| --- | --- | --- | --- |
+| DEC-01 | Firebase para sincronizar móviles y TV | Local, WebSockets | Sincronización inmediata sin servidores propios. |
+| DEC-02 | Regla estricta: nadie vota su tapa | Voto libre | Garantiza imparcialidad en cliente y en base de datos. |
+| DEC-03 | Dirección «plató»: carbón, línea de un píxel y latón | «Fiesta» (crema/tomate/azafrán), editorial minimalista | El concurso se juega en una pantalla grande de noche: hacía falta contraste y jerarquía, no colorido. |
+| DEC-04 | Estado de la gala en el documento | Coordinación local | El admin mueve `gala.currentVoterIndex` y la TV reacciona sin desincronizaciones. |
+| DEC-05 | Papeleta por ranking (de N-1 a 1) | Nota libre por tapa | Evita duplicados y hace la gala predecible. |
+| DEC-06 | Texto exportable para WhatsApp | Solo imagen | Se lee en cualquier móvil y no depende de compresión. |
+| DEC-07 | Fotos comprimidas en cliente | Solo admin / sin comprimir | Carga inmediata y sin saturar el ancho de banda. |
+| DEC-08 | Ranking + ficha en la misma pantalla de gala | Pantallas separadas | Se ve la foto premiada mientras sube la barra del ranking. |
+| DEC-09 | Ficha completa (nombre, foto, ingredientes, descripción) | Solo nombre y foto | Ayuda a quien tiene alergias y sirve de chuleta al votar. |
+| DEC-10 | Modo degustación previo en la TV | TV solo para resultados | Da protagonismo a cada tapa mientras se sirve. |
+| DEC-11 | Desempate por máxima puntuación | Sorteo | Respeta el formato Eurovisión. |
+| DEC-12 | El admin puede cerrar la votación | Bloquear hasta el 100 % | Un olvido o un fallo de conexión no puede arruinar la gala. |
+| DEC-13 | Tema oscuro por defecto en la TV | Claro por defecto | La gala es de noche y en penumbra; el papel queda como opción para salas muy iluminadas. |
+| DEC-14 | Tipografía serif solo para nombres y titulares | Todo en grotesca | Da voz editorial al plato sin ensuciar la legibilidad de cifras y micro-etiquetas. |
+| DEC-15 | Escala de reparto visible en la TV de votación | Solo el contador | La sala entiende el formato (7…1) sin explicaciones. |
+
+---
+
+## 10. Casos límite
+
+- **Recarga o pérdida de conexión en la TV**: la suscripción recupera el estado exacto (fase, votos,
+  índice de la gala) sin reiniciar nada.
+- **Empates**: a igualdad de puntos gana quien tiene más puntuaciones máximas, luego más segundas, y
+  así; si coinciden en todo comparten puesto y el podio lo indica.
+- **Equipos de tamaños distintos**: el voto combinado por tapa (automático) evita que las tapas con
+  más cocineros reciban menos votos.
+- **Tapas sin foto**: la lámina muestra una retícula y «Sin fotografía», nunca un hueco roto.
+- **Votación vacía**: la pantalla de votación avisa y la gala no se puede arrancar; la de gala
+  explica que aún no hay papeletas en lugar de pintar un podio con ceros.
+- **Móvil con la pantalla bloqueada**: el borrador del ranking y las notas privadas viven en
+  `localStorage`, así que no se pierden.

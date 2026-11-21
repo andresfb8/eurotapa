@@ -73,14 +73,14 @@ const VOTE_MODES: { key: VoteModeSetting; label: string }[] = [
 
 const TV_THEMES: { key: TvTheme; label: string; description: string }[] = [
   {
-    key: 'light',
-    label: 'Claro',
-    description: 'Fondo crema. Es el que mejor se lee con las luces de la sala encendidas.'
+    key: 'dark',
+    label: 'Plató (oscuro)',
+    description: 'Fondo carbón, el aspecto por defecto. Las cifras y las fotos brillan y la sala puede estar a media luz.'
   },
   {
-    key: 'dark',
-    label: 'Oscuro',
-    description: 'Fondo gris carbón, estilo plató. Luce más con la sala a oscuras o en penumbra.'
+    key: 'light',
+    label: 'Papel (claro)',
+    description: 'Fondo hueso cálido. Aguanta mejor el contraste si vais a tener todas las luces encendidas.'
   }
 ];
 
@@ -487,7 +487,7 @@ export function AdminPanel({
               </label>
               {state.code && <span className="badge badge-blue">Código: {state.code}</span>}
             </div>
-            <h1 style={{ fontSize: '1.9rem', marginTop: '6px', overflowWrap: 'anywhere' }}>{state.title}</h1>
+            <h1 style={{ fontFamily: 'var(--font-serif)', fontWeight: 400, fontSize: '2.1rem', letterSpacing: '-0.015em', marginTop: '8px', overflowWrap: 'anywhere' }}>{state.title}</h1>
           </div>
 
           <div className="flex items-center gap-2" style={{ flexWrap: 'wrap' }}>
@@ -598,10 +598,10 @@ export function AdminPanel({
 
       {/* Organizer PIN warnings */}
       {(adminPinError || state.adminPin === MASTER_PIN) && (
-        <div className="card" style={{ backgroundColor: 'var(--pastel-yellow-bg)', borderColor: '#EBD9A6' }}>
+        <div className="card" style={{ backgroundColor: 'var(--state-warn-bg)', borderColor: 'color-mix(in srgb, var(--state-warn) 32%, transparent)' }}>
           <div className="flex items-center gap-3">
-            <AlertIcon style={{ width: '20px', height: '20px', color: 'var(--pastel-yellow-text)', flexShrink: 0 }} />
-            <div style={{ fontSize: '13px', color: 'var(--pastel-yellow-text)' }}>
+            <AlertIcon style={{ width: '18px', height: '18px', color: 'var(--state-warn)', flexShrink: 0 }} />
+            <div style={{ fontSize: '13px', color: 'var(--state-warn)' }}>
               {adminPinError ? (
                 <strong>{adminPinError}</strong>
               ) : (
@@ -617,11 +617,11 @@ export function AdminPanel({
 
       {/* Cloud sync warning: the organizer must know when the phones are not receiving the changes */}
       {cloudStatus?.failing && (
-        <div className="card" style={{ backgroundColor: 'var(--pastel-red-bg)', borderColor: '#E8A49C' }}>
+        <div className="card" style={{ backgroundColor: 'var(--state-danger-bg)', borderColor: 'color-mix(in srgb, var(--state-danger) 32%, transparent)' }}>
           <div className="flex items-center gap-3">
-            <AlertIcon style={{ width: '20px', height: '20px', color: 'var(--pastel-red-text)', flexShrink: 0 }} />
+            <AlertIcon style={{ width: '18px', height: '18px', color: 'var(--state-danger)', flexShrink: 0 }} />
             <div>
-              <strong style={{ fontSize: '14px', color: 'var(--pastel-red-text)' }}>
+              <strong style={{ fontSize: '14px', color: 'var(--state-danger)' }}>
                 Los cambios no están llegando a la nube
               </strong>
               <p style={{ fontSize: '13px', color: 'var(--pastel-red-text)', marginTop: '2px' }}>
@@ -640,14 +640,14 @@ export function AdminPanel({
 
       {/* Local server notice */}
       {isLocal && (
-        <div className="card" style={{ backgroundColor: 'var(--pastel-yellow-bg)', borderColor: '#EBD9A6' }}>
+        <div className="card" style={{ backgroundColor: 'var(--state-warn-bg)', borderColor: 'color-mix(in srgb, var(--state-warn) 32%, transparent)' }}>
           <div className="flex items-center gap-3">
-            <AlertIcon style={{ width: '20px', height: '20px', color: 'var(--pastel-yellow-text)', flexShrink: 0 }} />
+            <AlertIcon style={{ width: '18px', height: '18px', color: 'var(--state-warn)', flexShrink: 0 }} />
             <div>
-              <strong style={{ fontSize: '14px', color: 'var(--pastel-yellow-text)' }}>
+              <strong style={{ fontSize: '14px', color: 'var(--state-warn)' }}>
                 Estás en un servidor local
               </strong>
-              <p style={{ fontSize: '13px', color: 'var(--pastel-yellow-text)', marginTop: '2px' }}>
+              <p style={{ fontSize: '13px', color: 'var(--state-warn)', marginTop: '2px' }}>
                 Los enlaces se generan con <span className="mono">{publicBaseUrl}</span>, así que sí funcionan en los móviles.
                 Ten en cuenta que apuntan al sitio publicado: ejecuta <span className="mono">npm run build</span> y despliega
                 para que los concursantes reciban la última versión.
@@ -734,7 +734,7 @@ export function AdminPanel({
           {TV_THEMES.map((t) => (
             <button
               key={t.key}
-              className={`${styles.phaseTab} ${(state.tvTheme ?? 'light') === t.key ? styles.phaseTabActive : ''}`}
+              className={`${styles.phaseTab} ${(state.tvTheme ?? 'dark') === t.key ? styles.phaseTabActive : ''}`}
               onClick={() => onSetTvTheme(t.key)}
             >
               {t.label}
@@ -742,7 +742,7 @@ export function AdminPanel({
           ))}
         </div>
         <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '10px' }}>
-          {TV_THEMES.find((t) => t.key === (state.tvTheme ?? 'light'))?.description}
+          {TV_THEMES.find((t) => t.key === (state.tvTheme ?? 'dark'))?.description}
         </p>
       </div>
 
@@ -926,11 +926,11 @@ export function AdminPanel({
       </div>
 
       {/* Fast testing action */}
-      <div className="card" style={{ backgroundColor: 'var(--pastel-blue-bg)', borderColor: '#BEDDF3' }}>
+      <div className="card" style={{ backgroundColor: 'var(--state-info-bg)', borderColor: 'color-mix(in srgb, var(--state-info) 30%, transparent)' }}>
         <div className="flex items-center justify-between" style={{ flexWrap: 'wrap', gap: '12px' }}>
           <div>
-            <h3 style={{ color: 'var(--pastel-blue-text)' }}>Simulación Inmediata para Pruebas</h3>
-            <p style={{ fontSize: '13px', color: '#1A4D6E', marginTop: '2px' }}>
+            <h3 style={{ color: 'var(--state-info)', fontSize: '1rem' }}>Simulación inmediata para pruebas</h3>
+            <p style={{ fontSize: '13px', color: 'var(--state-info)', marginTop: '2px', opacity: 0.85 }}>
               Rellena votos al azar para todos y salta directo a la gala. Sustituye los votos que hubiera: úsalo solo para ensayar, nunca con el concurso en marcha.
             </p>
           </div>

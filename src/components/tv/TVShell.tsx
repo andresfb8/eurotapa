@@ -2,8 +2,8 @@ import { ReactNode, useEffect, useRef, useState } from 'react';
 import { TvTheme } from '../../types/contest';
 import styles from './TVStage.module.css';
 
-/** Token set for each look of the stage. Light (cream) is the default. */
-const themeAttr = (theme?: TvTheme) => (theme === 'dark' ? 'tv' : 'tv-light');
+/** Token set for each look of the stage. The studio (dark) is the default; paper is opt-in. */
+const themeAttr = (theme?: TvTheme) => (theme === 'light' ? 'tv-light' : 'tv');
 
 interface TVStageProps {
   theme?: TvTheme;

@@ -116,7 +116,7 @@ export interface ContestState {
   tastingServedUpTo?: number;
   gala: GalaState;
   galaMode?: GalaMode; // Defaults to CLASICA when missing (legacy contests)
-  tvTheme?: TvTheme; // Defaults to light when missing
+  tvTheme?: TvTheme; // Defaults to dark (studio) when missing
   voteMode?: VoteModeSetting; // Defaults to auto when missing
   /** True while the votes in this contest come from the test simulator, not from real ballots. */
   isSimulation?: boolean;

@@ -332,7 +332,9 @@ export function GalaTVView({
             ) : (
               <>
                 <ArrowRightIcon />
-                Conectar con Siguiente Jurado ({gala.currentVoterIndex + 2 <= votersList.length ? `Jurado ${gala.currentVoterIndex + 2}` : 'Ver Podio'})
+                {gala.currentVoterIndex + 2 <= votersList.length
+                  ? `Conectar con el jurado ${gala.currentVoterIndex + 2}`
+                  : 'Ver el podio'}
               </>
             )}
           </button>
