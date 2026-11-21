@@ -57,7 +57,17 @@ export function TastingCompanion({
           </span>
         </div>
 
-        {active.photoUrl && <img src={active.photoUrl} alt="" className={styles.tastingPhoto} />}
+        {active.photoUrl && (
+          <div className={styles.tastingPhotoWrap}>
+            {/* La foto entera, sin recortes: el hueco lo rellena ella misma desenfocada */}
+            <img src={active.photoUrl} alt="" className={styles.tastingPhotoBackdrop} aria-hidden="true" />
+            <img
+              src={active.photoUrl}
+              alt={active.dishName || `Tapa de ${teamLabel(active, members)}`}
+              className={styles.tastingPhoto}
+            />
+          </div>
+        )}
 
         <div>
           <div className={styles.authorText}>Equipo: {teamLabel(active, members)}</div>

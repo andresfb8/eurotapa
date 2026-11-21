@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Member, Team, VoteMode } from '../../types/contest';
 import { teamLabel } from '../../utils/teams';
 import { FullscreenButton } from '../tv/TVShell';
@@ -86,12 +86,11 @@ export function VotingTVView({
         {/* The served tapa, full height */}
         <figure className={styles.plate}>
           {currentTeam?.photoUrl ? (
-            <img
-              key={currentTeam.id}
-              src={currentTeam.photoUrl}
-              alt=""
-              className={styles.plateImg}
-            />
+            <Fragment key={currentTeam.id}>
+              {/* La foto entera, sin recortes; el hueco lo rellena ella misma desenfocada */}
+              <img src={currentTeam.photoUrl} alt="" className={styles.plateBackdrop} aria-hidden="true" />
+              <img src={currentTeam.photoUrl} alt="" className={styles.plateImg} />
+            </Fragment>
           ) : (
             <div className={styles.plateEmpty}>
               <span className={styles.plateEmptyText}>Sin fotografía</span>

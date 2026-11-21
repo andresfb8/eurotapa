@@ -34,8 +34,10 @@ como un programa de televisión bien producido.
 
 Principios:
 
-1. **La foto es el contenido; la interfaz es el marco.** Láminas a sangre, con un pie de foto
-   discreto. Nada de velos que laven la imagen.
+1. **La foto es el contenido; la interfaz es el marco.** Se muestra **entera, nunca recortada**: las
+   fotos las sube la gente desde el móvil y llegan en cualquier formato. Lo que sobra de lámina lo
+   rellena la misma foto desenfocada, y un hilo de luz de 1px separa la imagen del relleno. Pie de
+   foto discreto y sin velos que laven la imagen.
 2. **Una sola idea por pantalla.** En la TV, la cifra o el nombre del plato; en el móvil, la
    siguiente acción.
 3. **Línea antes que sombra.** Las superficies se separan con `1px` y con espacio, nunca con
@@ -114,13 +116,17 @@ Reglas:
 - La TV pública no tiene controles: un raíl fino aparece solo al mover el ratón (pantalla completa,
   cerrar). Cuando el organizador abre «Ver en TV», el mismo escenario muestra la barra de mando
   inferior.
+- **Fotos de cualquier formato**: una foto vertical de móvil, una panorámica o una ficha escaneada
+  se ven completas. La imagen se ajusta por dentro de la lámina (`object-fit` por tamaño natural,
+  con `max-width`/`max-height`), el hueco se rellena con la misma foto desenfocada y oscurecida, y
+  la foto lleva un hilo de luz de 1px para separarse del relleno. Nunca se recorta.
 - Composición por pantalla:
   - **Sorteo** (`DrawView`): rejilla de turnos. Antes del sorteo cada tarjeta es una plaza con
     «Turno por sortear» arriba y el equipo centrado; después, número a dos dígitos en latón,
     nombre en serif y hora en mono.
-  - **Degustación** (`TastingView`): lámina a sangre a la izquierda (56 %); a la derecha, etiqueta
-    «En la mesa ahora», turno enorme, equipo, nombre del plato, descripción e ingredientes.
-  - **Votación** (`VotingTVView`): la tapa como lámina con pie de foto (`TAPA 02` + equipo) y, a la
+  - **Degustación** (`TastingView`): la tapa a la izquierda (56 %), mostrada entera; a la derecha,
+    etiqueta «En la mesa ahora», turno enorme, equipo, nombre del plato, descripción e ingredientes.
+  - **Votación** (`VotingTVView`): la tapa entera con pie de foto (`TAPA 02` + equipo) y, a la
     derecha, el marcador de la votación: estado (abierto/cerrado), papeletas selladas `5/13`, modo
     de voto, reparto `7·6·5·4·3·2·1` una barra por papeleta, ficha del plato y tira de tapas con la
     que está en pantalla.

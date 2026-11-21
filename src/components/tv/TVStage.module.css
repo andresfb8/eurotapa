@@ -170,18 +170,41 @@
 
 .photoPane {
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-height: 0;
   overflow: hidden;
-  background-color: var(--color-canvas-subtle);
+  background-color: var(--color-canvas);
   border-right: 1px solid var(--border-color);
 }
 
-.photoImg {
+/*
+ * Las fotos las sube la gente desde el móvil y llegan en cualquier formato (vertical, panorámica,
+ * una ficha escaneada…). Nada se recorta: la lámina se muestra entera y el hueco que sobra lo ocupa
+ * la misma foto desenfocada, así que el marco nunca parece roto.
+ */
+.photoBackdrop {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  transform: scale(1.15);
+  filter: blur(34px) saturate(1.05) brightness(0.5);
+  pointer-events: none;
+}
+
+.photoImg {
+  position: relative;
+  z-index: 1;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
   display: block;
+  /* Un hilo de luz pegado a la foto: la separa del relleno sin dibujar un marco grueso */
+  box-shadow: 0 0 0 1px rgba(247, 242, 233, 0.16);
   animation: photoIn 640ms cubic-bezier(0.2, 0, 0, 1);
 }
 
@@ -191,26 +214,13 @@
 }
 
 .photoEmpty {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--color-canvas-subtle);
+  position: relative;
+  z-index: 1;
   font-family: var(--font-mono);
   font-size: clamp(10px, 1.7cqh, 22px);
   letter-spacing: 0.28em;
   text-transform: uppercase;
   color: var(--text-subtle);
-}
-
-/* Un velo mínimo abajo: la foto no se lava hacia el fondo */
-.photoPane::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(0deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0) 34%);
 }
 
 .infoPane {

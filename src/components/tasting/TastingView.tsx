@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { Member, Team } from '../../types/contest';
 import { teamLabel } from '../../utils/teams';
 import { FullscreenButton } from '../tv/TVShell';
@@ -46,7 +47,11 @@ export function TastingView({
       <div className={tv.split}>
         <div className={tv.photoPane}>
           {currentTeam.photoUrl ? (
-            <img key={currentTeam.id} src={currentTeam.photoUrl} alt="" className={tv.photoImg} />
+            <Fragment key={currentTeam.id}>
+              {/* La misma foto desenfocada rellena el hueco: la imagen real se ve entera */}
+              <img src={currentTeam.photoUrl} alt="" className={tv.photoBackdrop} aria-hidden="true" />
+              <img src={currentTeam.photoUrl} alt="" className={tv.photoImg} />
+            </Fragment>
           ) : (
             <div className={tv.photoEmpty}>Sin foto</div>
           )}

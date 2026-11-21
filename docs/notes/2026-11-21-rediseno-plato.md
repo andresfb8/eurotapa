@@ -83,6 +83,26 @@ Reglas que impone el store (no solo la interfaz):
   `title`.
 - Los cambios viajan a los móviles y a la TV por el camino normal del documento del concurso.
 
+## Fotos: se ven enteras, nunca recortadas
+
+Las fotos las sube cada equipo desde el móvil y llegan en cualquier formato. La lámina de la TV
+usaba `object-fit: cover` en un panel casi cuadrado, así que una imagen panorámica perdía la mitad
+por los lados y una vertical se comía por arriba y por abajo. Con una ficha escaneada (2,2:1) se
+perdía más de la mitad del texto.
+
+Ahora:
+
+- La imagen se muestra **completa**: `max-width`/`max-height` al 100 % con tamaño natural, sin
+  recorte.
+- El hueco que queda lo rellena **la misma foto desenfocada** (blur 34px, oscurecida), así que la
+  lámina sigue llena y el formato raro no parece un error.
+- Un hilo de luz de 1px (`box-shadow`) separa la foto del relleno, en la línea del resto del sistema.
+- Se aplica en la TV de degustación, en la de votación (con su pie de foto encima) y en la foto
+  grande de la cata en el móvil. Las miniaturas de la tira y la ficha del móvil siguen recortando:
+  son pequeñas y decorativas.
+- El velo inferior que oscurecía la foto en la degustación se ha retirado: solo se queda en la
+  pantalla de votación, donde hay un pie de foto que necesita contraste.
+
 ## Verificación
 - `npm run build` (tsc + vite) pasa.
 - Detector de Impeccable sobre `index.html`, `src/styles` y `src/components`: **0 hallazgos**.
