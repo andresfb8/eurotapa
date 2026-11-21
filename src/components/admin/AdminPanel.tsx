@@ -38,6 +38,12 @@ interface AdminPanelProps {
   onDeleteContest: (contestId: string) => void;
   onAddTeam: (contestId: string, memberNames: string[]) => void;
   onRemoveTeam: (contestId: string, teamId: string) => void;
+  /** Añade un cocinero más a una tapa existente (máximo 3 por tapa). */
+  onAddMemberToTeam: (contestId: string, teamId: string, name: string) => { ok: boolean; error?: string };
+  /** Saca a una persona de una tapa; la última no puede salir, para eso se borra la tapa. */
+  onRemoveMemberFromTeam: (contestId: string, memberId: string) => { ok: boolean; error?: string };
+  /** Corregir el nombre de una persona: no afecta al reparto, así que se permite siempre. */
+  onRenameMember: (memberId: string, name: string) => void;
   onUpdateMemberPin: (memberId: string, pin: string) => void;
   onRegenerateMemberPin: (memberId: string) => void;
   onRemoveVote: (memberId: string) => void;
@@ -112,30 +118,54 @@ interface MemberRowProps {
   hasVoted: boolean;
   /** Reopening only makes sense while the ballot is open: during the gala it would delete the vote. */
   canReopenVote: boolean;
+  /** Añadir o quitar cocineros cambia cuántos votos recibe una tapa: se bloquea con la primera papeleta. */
+  canEditComposition: boolean;
+  /** Una tapa necesita al menos una persona: la última no puede salir. */
+  canRemove: boolean;
   takenPins: Set<string>;
   copiedMemberId: string | null;
   onCopyLink: (member: Member) => void;
   onSavePin: (memberId: string, pin: string) => void;
   onRegeneratePin: (memberId: string) => void;
   onRemoveVote: (member: Member) => void;
+  onRename: (memberId: string, name: string) => void;
+  onRemove: (member: Member) => void;
 }
 
 function MemberRow({
   member,
   hasVoted,
   canReopenVote,
+  canEditComposition,
+  canRemove,
   takenPins,
   copiedMemberId,
   onCopyLink,
   onSavePin,
   onRegeneratePin,
-  onRemoveVote
+  onRemoveVote,
+  onRename,
+  onRemove
 }: MemberRowProps) {
   const [pinDraft, setPinDraft] = useState(member.pin);
+  const [nameDraft, setNameDraft] = useState(member.name);
 
   useEffect(() => {
     setPinDraft(member.pin);
   }, [member.pin]);
+
+  useEffect(() => {
+    setNameDraft(member.name);
+  }, [member.name]);
+
+  const commitName = () => {
+    const clean = nameDraft.trim();
+    if (!clean || clean === member.name) {
+      setNameDraft(member.name);
+      return;
+    }
+    onRename(member.id, clean);
+  };
 
   const commitPin = () => {
     const clean = pinDraft.trim();
@@ -155,25 +185,60 @@ function MemberRow({
 
   const isCopied = copiedMemberId === member.id;
 
+  const removeTitle = canRemove
+    ? `Quitar a ${member.name} de esta tapa`
+    : canEditComposition
+    ? 'Una tapa necesita al menos una persona: para dejarla sin cocineros, borra la tapa entera.'
+    : 'Ya hay votos sellados: reinicia la votación para cambiar quién cocina.';
+
   return (
     <div
       style={{
         display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: '8px',
-        padding: '6px 0',
-        borderTop: '1px solid var(--border-subtle)',
-        flexWrap: 'wrap'
+        flexDirection: 'column',
+        gap: '6px',
+        padding: '8px 0',
+        borderTop: '1px solid var(--border-subtle)'
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flexWrap: 'wrap' }}>
-        <span style={{ fontWeight: 600, fontSize: '13px' }}>{member.name}</span>
-        <span className={`badge ${hasVoted ? 'badge-green' : 'badge-neutral'}`} style={{ fontSize: '10px' }}>
-          {hasVoted ? 'Ya Votó' : 'Sin Votar'}
+      {/* Nombre y estado; el borrado vive aquí, junto a la persona */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
+        <input
+          type="text"
+          className="input"
+          value={nameDraft}
+          maxLength={40}
+          onChange={(e) => setNameDraft(e.target.value)}
+          onBlur={commitName}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              (e.target as HTMLInputElement).blur();
+            }
+          }}
+          aria-label={`Nombre de ${member.name}`}
+          title="Nombre (editable: corrige erratas o añade apellidos)"
+          style={{ flex: '1 1 auto', minWidth: 0, padding: '4px 8px', fontSize: '13px', fontWeight: 500 }}
+        />
+
+        <span className={`badge ${hasVoted ? 'badge-green' : 'badge-neutral'}`} style={{ fontSize: '9.5px' }}>
+          {hasVoted ? 'Ya votó' : 'Sin votar'}
         </span>
+
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          style={{ flexShrink: 0, minHeight: 28, width: 30, padding: 0, color: 'var(--state-danger)' }}
+          onClick={() => onRemove(member)}
+          disabled={!canRemove}
+          title={removeTitle}
+          aria-label={removeTitle}
+        >
+          <TrashIcon />
+        </button>
       </div>
 
+      {/* PIN y accesos de esta persona */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
         <input
           type="text"
@@ -190,7 +255,8 @@ function MemberRow({
             }
           }}
           title="PIN personal (editable)"
-          style={{ width: '58px', padding: '3px 6px', fontSize: '12px', textAlign: 'center' }}
+          aria-label={`PIN de ${member.name}`}
+          style={{ width: '58px', flexShrink: 0, padding: '3px 6px', fontSize: '12px', textAlign: 'center' }}
         />
 
         <button
@@ -210,6 +276,7 @@ function MemberRow({
           style={{ fontSize: '11px', padding: '3px 8px' }}
           onClick={() => onRegeneratePin(member.id)}
           title="Generar un PIN nuevo para esta persona"
+          aria-label={`Generar un PIN nuevo para ${member.name}`}
         >
           ↻ PIN
         </button>
@@ -239,6 +306,9 @@ export function AdminPanel({
   onDeleteContest,
   onAddTeam,
   onRemoveTeam,
+  onAddMemberToTeam,
+  onRemoveMemberFromTeam,
+  onRenameMember,
   onUpdateMemberPin,
   onRegenerateMemberPin,
   onRemoveVote,
@@ -258,6 +328,10 @@ export function AdminPanel({
 }: AdminPanelProps) {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [newTeamNames, setNewTeamNames] = useState('');
+  /** Equipo al que se le está añadiendo una persona desde su tarjeta. */
+  const [addingMemberTo, setAddingMemberTo] = useState<string | null>(null);
+  const [newMemberName, setNewMemberName] = useState('');
+  const [memberNotice, setMemberNotice] = useState<{ teamId: string; message: string } | null>(null);
   const [copiedMemberId, setCopiedMemberId] = useState<string | null>(null);
   const [isTvLinkCopied, setIsTvLinkCopied] = useState(false);
   const [isAllLinksCopied, setIsAllLinksCopied] = useState(false);
@@ -335,8 +409,40 @@ export function AdminPanel({
     setNewTeamNames('');
   };
 
-  const handleCopyTvLink = () => {
-    const link = buildTvLink(state.id);
+  /** Abre el formulario de «+ persona» dentro de una tapa concreta. */
+  const openAddMember = (teamId: string) => {
+    setAddingMemberTo(teamId);
+    setNewMemberName('');
+    setMemberNotice(null);
+  };
+
+  const cancelAddMember = () => {
+    setAddingMemberTo(null);
+    setNewMemberName('');
+  };
+
+  const handleAddMember = (e: React.FormEvent, teamId: string) => {
+    e.preventDefault();
+    const result = onAddMemberToTeam(state.id, teamId, newMemberName);
+    if (!result.ok) {
+      setMemberNotice({ teamId, message: result.error ?? 'No se pudo añadir a esa persona.' });
+      return;
+    }
+    setAddingMemberTo(null);
+    setNewMemberName('');
+    setMemberNotice(null);
+  };
+
+  const handleRemoveMember = (teamId: string, member: Member) => {
+    const result = onRemoveMemberFromTeam(state.id, member.id);
+    if (!result.ok) {
+      setMemberNotice({ teamId, message: result.error ?? 'No se pudo quitar a esa persona.' });
+      return;
+    }
+    setMemberNotice(null);
+  };
+
+  const handleCopyTvLink = () => {    const link = buildTvLink(state.id);
     navigator.clipboard.writeText(link).then(() => {
       setIsTvLinkCopied(true);
       setTimeout(() => setIsTvLinkCopied(false), 2500);
@@ -965,7 +1071,10 @@ export function AdminPanel({
             <h3>Equipos de este Concurso ({totalTeams} tapas · {totalMembers} personas)</h3>
             <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
               Hasta 3 personas por tapa. Cada persona entra con su PIN y vota desde su móvil; la ficha del plato es compartida.{' '}
-              {voteMode === 'team' ? 'Los votos de cada equipo se funden en uno solo.' : 'Cada voto cuenta por separado.'}
+              {voteMode === 'team' ? 'Los votos de cada equipo se funden en uno solo.' : 'Cada voto cuenta por separado.'}{' '}
+              {hasVotes
+                ? 'Con votos sellados los nombres sí se pueden corregir, pero no cambiar quién cocina.'
+                : 'Puedes corregir cada nombre en su campo y añadir o quitar cocineros con «Añadir persona» y la papelera.'}
             </span>
           </div>
 
@@ -1022,7 +1131,7 @@ export function AdminPanel({
             ));
 
             return (
-              <div key={team.id} className={styles.voterCard} style={{ flexDirection: 'column', alignItems: 'stretch', gap: '6px' }}>
+              <div key={team.id} className={styles.voterCard} style={{ flexDirection: 'column', alignItems: 'stretch', justifyContent: 'flex-start', gap: '6px' }}>
                 <div className="flex items-center justify-between" style={{ gap: '8px' }}>
                   <div style={{ fontWeight: 700, fontSize: '14px' }}>
                     Turno #{team.tastingOrder} · {teamLabel(team, state.members)}
@@ -1073,14 +1182,88 @@ export function AdminPanel({
                     member={member}
                     hasVoted={!!state.votes[member.id]}
                     canReopenVote={state.phase === 'VOTACION'}
+                    canEditComposition={!hasVotes}
+                    canRemove={!hasVotes && teamMembers.length > 1}
                     takenPins={takenPins}
                     copiedMemberId={copiedMemberId}
                     onCopyLink={handleCopyParticipantLink}
                     onSavePin={onUpdateMemberPin}
                     onRegeneratePin={onRegenerateMemberPin}
                     onRemoveVote={handleRemoveVote}
+                    onRename={onRenameMember}
+                    onRemove={(target) => handleRemoveMember(team.id, target)}
                   />
                 ))}
+
+                {addingMemberTo === team.id && (
+                  <form
+                    onSubmit={(e) => handleAddMember(e, team.id)}
+                    style={{
+                      display: 'flex',
+                      gap: '6px',
+                      flexWrap: 'wrap',
+                      padding: '8px 0',
+                      borderTop: '1px solid var(--border-subtle)'
+                    }}
+                  >
+                    <input
+                      type="text"
+                      className="input"
+                      autoFocus
+                      maxLength={40}
+                      value={newMemberName}
+                      onChange={(e) => setNewMemberName(e.target.value)}
+                      placeholder="Nombre de la nueva persona"
+                      aria-label={`Nombre de la nueva persona en la tapa de ${teamLabel(team, state.members)}`}
+                      style={{ flex: '1 1 150px', minWidth: 0, padding: '6px 10px', fontSize: '13px' }}
+                    />
+                    <button type="submit" className="btn btn-primary btn-sm" disabled={!newMemberName.trim()}>
+                      <PlusIcon />
+                      Añadir
+                    </button>
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={cancelAddMember}>
+                      Cancelar
+                    </button>
+                  </form>
+                )}
+
+                {addingMemberTo !== team.id &&
+                  (teamMembers.length >= 3 ? (
+                    <span className="micro" style={{ color: 'var(--text-subtle)' }}>
+                      3 personas · máximo por tapa
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      style={{ alignSelf: 'flex-start', color: 'var(--text-muted)' }}
+                      onClick={() => openAddMember(team.id)}
+                      disabled={hasVotes}
+                      title={
+                        hasVotes
+                          ? 'Ya hay votos sellados: reinicia la votación para cambiar quién cocina.'
+                          : 'Añadir una persona a esta tapa'
+                      }
+                    >
+                      <PlusIcon />
+                      Añadir persona
+                    </button>
+                  ))}
+
+                {memberNotice?.teamId === team.id && (
+                  <p
+                    className="badge badge-red"
+                    style={{
+                      alignSelf: 'flex-start',
+                      textTransform: 'none',
+                      letterSpacing: 0,
+                      lineHeight: 1.4,
+                      whiteSpace: 'normal'
+                    }}
+                  >
+                    {memberNotice.message}
+                  </p>
+                )}
               </div>
             );
           })}

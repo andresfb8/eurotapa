@@ -150,6 +150,11 @@ Reglas:
   segmentado con etiquetas mono, no dos píldoras.
 - Una columna de paneles con línea fina: fase, configuración de la gala (modo de revelado, tipo de
   voto, aspecto de la TV), métricas, sorteo y horario, equipos.
+- Cada tapa se edita dentro de su tarjeta: el **nombre** de cada persona es un campo editable
+  (corregir una errata no afecta a nada, está permitido también con votos), y se pueden **añadir o
+  quitar cocineros** con «Añadir persona» y la papelera mientras no haya votos sellados. Una tapa
+  conserva siempre al menos una persona y nunca pasa de tres; para dejarla sin nadie se borra la
+  tapa entera.
 - Avisos (PIN por defecto, nube caída, servidor local) con fondo translúcido del estado y borde del
   mismo tono.
 

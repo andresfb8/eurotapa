@@ -59,8 +59,31 @@ de foto discreto sobre la lámina.
 
 No se ha tocado el cálculo de puntos, el reparto de votos ni la sincronización con Firestore.
 
-## Verificación
+## Editar equipos: nombres, añadir y quitar cocineros
 
+Antes solo se podía crear un equipo entero y borrarlo entero; si alguien se apuntaba tarde o había
+una errata en un nombre, no había forma de arreglarlo sin recrear el equipo (y, con votos, ni eso).
+
+En el mando, dentro de la tarjeta de cada tapa:
+
+- **Corregir un nombre** — el nombre de cada persona es un campo editable. Se guarda al salir del
+  campo o con Intro. No afecta a los puntos, así que está permitido incluso con votos sellados.
+- **Añadir una persona** — «Añadir persona» abre un campo en la propia tarjeta. El nuevo cocinero
+  recibe un PIN libre del rango 1001-1099 y aparece con su botón «Mensaje» para enviarle el enlace.
+- **Quitar una persona** — la papelera de su fila. Si esa persona tenía un voto sellado, la
+  papeleta se borra también en Firestore.
+
+Reglas que impone el store (no solo la interfaz):
+
+- Máximo **3 personas por tapa** (el formato del voto depende de cuántos cocineros tiene cada una).
+- Una tapa conserva **al menos una persona**; para dejarla sin nadie se borra la tapa entera.
+- Añadir o quitar cocineros queda bloqueado con la **primera papeleta sellada**, igual que añadir o
+  quitar equipos: cambiar la composición a mitad del voto cambiaría cuántos votos recibe cada tapa
+  y el modo automático individual/combinado. Las acciones deshabilitadas explican el motivo en su
+  `title`.
+- Los cambios viajan a los móviles y a la TV por el camino normal del documento del concurso.
+
+## Verificación
 - `npm run build` (tsc + vite) pasa.
 - Detector de Impeccable sobre `index.html`, `src/styles` y `src/components`: **0 hallazgos**.
 - Capturas reales en el sandbox a 1920×1080, 2560×1440 y 390×844, en los dos temas de TV. Están en

@@ -28,6 +28,7 @@ export function App() {
     updateTeam,
     updateMemberPin,
     regenerateMemberPin,
+    renameMember,
     reorderTasting,
     confirmDraw,
     submitVote,
@@ -53,6 +54,8 @@ export function App() {
     deleteContest,
     addTeamToContest,
     removeTeamFromContest,
+    addMemberToTeam,
+    removeMemberFromTeam,
 
     // Auth & Session
     session,
@@ -266,6 +269,9 @@ export function App() {
             onDeleteContest={deleteContest}
             onAddTeam={addTeamToContest}
             onRemoveTeam={removeTeamFromContest}
+            onAddMemberToTeam={addMemberToTeam}
+            onRemoveMemberFromTeam={removeMemberFromTeam}
+            onRenameMember={renameMember}
             onUpdateMemberPin={updateMemberPin}
             onRegenerateMemberPin={regenerateMemberPin}
             onRemoveVote={removeVote}

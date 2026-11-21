@@ -1519,6 +1519,138 @@ export function useContest() {
     [multiData]
   );
 
+  /**
+   * A tapa la pueden cocinar entre una y tres personas, y el reparto de votos depende de cuántos
+   * cocineros tiene cada una. Por eso la composición se congela en cuanto hay una papeleta sellada,
+   * igual que al añadir o quitar equipos: una tapa con más gente recibiría votos distintos.
+   */
+  const COMPOSITION_LOCKED = 'Ya hay votos sellados: reinicia la votación para cambiar quién cocina.';
+  const MAX_COOKS_PER_TAPA = 3;
+
+  /** Adds one more cook to an existing tapa. Returns the reason when it cannot be done. */
+  const addMemberToTeam = useCallback(
+    (contestId: string, teamId: string, name: string): { ok: boolean; error?: string } => {
+      const clean = name.trim();
+      if (!clean) return { ok: false, error: 'Escribe el nombre de la persona.' };
+
+      const current = multiData.contests[contestId];
+      if (!current) return { ok: false, error: 'Ese concurso ya no existe.' };
+      const team = current.teams.find((candidate) => candidate.id === teamId);
+      if (!team) return { ok: false, error: 'Esa tapa ya no existe.' };
+
+      const cooks = current.members.filter((member) => member.teamId === teamId);
+      if (cooks.length >= MAX_COOKS_PER_TAPA) {
+        return { ok: false, error: `Una tapa la cocinan como máximo ${MAX_COOKS_PER_TAPA} personas.` };
+      }
+      if (Object.keys(current.votes).length > 0) return { ok: false, error: COMPOSITION_LOCKED };
+
+      const seed = Date.now().toString(36);
+      const newMember: Member = {
+        id: `m_${seed}_${Math.random().toString(36).slice(2, 5)}`,
+        name: clean,
+        // The organizer PIN counts as taken, so a cook never ends up sharing it
+        pin: generateUniquePin([...current.members, { id: '__admin', pin: current.adminPin }]),
+        teamId
+      };
+
+      setMultiData((prev) => {
+        const contest = prev.contests[contestId];
+        if (!contest) return prev;
+        const freshCooks = contest.members.filter((member) => member.teamId === teamId);
+        if (freshCooks.length >= MAX_COOKS_PER_TAPA || Object.keys(contest.votes).length > 0) {
+          return prev;
+        }
+
+        const updatedContest: ContestState = {
+          ...contest,
+          members: [...contest.members, newMember],
+          updatedAt: new Date().toISOString()
+        };
+
+        const next: MultiContestData = {
+          ...prev,
+          contests: {
+            ...prev.contests,
+            [contestId]: updatedContest
+          }
+        };
+
+        return persistMultiData(next);
+      });
+
+      return { ok: true };
+    },
+    [multiData]
+  );
+
+  /** Removes one cook from a tapa. The last cook cannot leave: for that, remove the whole tapa. */
+  const removeMemberFromTeam = useCallback(
+    (contestId: string, memberId: string): { ok: boolean; error?: string } => {
+      const current = multiData.contests[contestId];
+      if (!current) return { ok: false, error: 'Ese concurso ya no existe.' };
+      const member = current.members.find((candidate) => candidate.id === memberId);
+      if (!member) return { ok: false, error: 'Esa persona ya no está en el concurso.' };
+
+      const cooks = current.members.filter((candidate) => candidate.teamId === member.teamId);
+      if (cooks.length <= 1) {
+        return {
+          ok: false,
+          error: 'Una tapa necesita al menos una persona. Si desaparece el equipo entero, borra la tapa.'
+        };
+      }
+      if (Object.keys(current.votes).length > 0) return { ok: false, error: COMPOSITION_LOCKED };
+
+      setMultiData((prev) => {
+        const contest = prev.contests[contestId];
+        if (!contest) return prev;
+        const target = contest.members.find((candidate) => candidate.id === memberId);
+        if (!target) return prev;
+        const teamCooks = contest.members.filter((candidate) => candidate.teamId === target.teamId);
+        if (teamCooks.length <= 1 || Object.keys(contest.votes).length > 0) return prev;
+
+        const votes = { ...contest.votes };
+        delete votes[memberId];
+
+        const updatedContest: ContestState = {
+          ...contest,
+          members: contest.members.filter((candidate) => candidate.id !== memberId),
+          votes,
+          updatedAt: new Date().toISOString()
+        };
+
+        const next: MultiContestData = {
+          ...prev,
+          contests: {
+            ...prev.contests,
+            [contestId]: updatedContest
+          }
+        };
+
+        return persistMultiData(next);
+      });
+
+      // A removed cook cannot keep a sealed ballot in the shared document
+      deleteVoteInCloud(contestId, memberId);
+      return { ok: true };
+    },
+    [multiData]
+  );
+
+  /** Renames a person (typos, surnames). It never changes how points count, so it is always allowed. */
+  const renameMember = useCallback(
+    (memberId: string, name: string) => {
+      const clean = name.trim();
+      if (!clean) return;
+      updateCurrentContest((prev) => ({
+        ...prev,
+        members: prev.members.map((member) =>
+          member.id === memberId ? { ...member, name: clean } : member
+        )
+      }));
+    },
+    [updateCurrentContest]
+  );
+
   const updateContestMeta = useCallback(
     (contestId: string, updates: { title?: string; code?: string; adminPin?: string }) => {
       setMultiData((prev) => {
@@ -1687,6 +1819,7 @@ export function useContest() {
     updateTeam,
     updateMemberPin,
     regenerateMemberPin,
+    renameMember,
     reorderTasting,
     confirmDraw,
     submitVote,
@@ -1715,6 +1848,8 @@ export function useContest() {
     deleteContest,
     addTeamToContest,
     removeTeamFromContest,
+    addMemberToTeam,
+    removeMemberFromTeam,
     updateContestMeta,
 
     // Session & Auth
