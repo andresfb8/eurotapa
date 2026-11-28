@@ -68,6 +68,7 @@ export function App() {
     booting,
     bootstrapError,
     cloudStatus,
+    photosStatus,
     remoteContests,
     participantSync
   } = useContest();
@@ -264,6 +265,7 @@ export function App() {
           <AdminPanel
             state={state}
             cloudStatus={cloudStatus}
+            photosStatus={photosStatus}
             contests={adminContestsList}
             onUpdateAdminPin={(pin) => updateContestMeta(state.id, { adminPin: pin })}
             onSelectContest={switchContest}

@@ -19,6 +19,7 @@ import { MASTER_PIN, isValidAdminPin, isValidPin } from '../../utils/pins';
 import { formatDrawDate } from '../../utils/dates';
 import { runAnimatedDraw } from '../../utils/draw';
 import { CloudStatus } from '../../services/cloudStatus';
+import type { PhotosStatus } from '../../services/contestStore';
 import { ConfirmDialog } from '../ConfirmDialog';
 import { AlertIcon, CheckIcon, ClipboardIcon, ClockIcon, LockIcon, PlusIcon, TrashIcon } from '../Icons';
 import styles from './AdminPanel.module.css';
@@ -27,6 +28,8 @@ interface AdminPanelProps {
   state: ContestState;
   /** Cloud sync health: when a write fails, the phones are not seeing the changes. */
   cloudStatus?: CloudStatus;
+  /** The photos are read apart from the contest: until they arrive, a missing one is not news. */
+  photosStatus?: PhotosStatus;
   contests: ContestState[];
   onSelectContest: (contestId: string) => void;
   onCreateContest: (
@@ -300,6 +303,7 @@ function MemberRow({
 export function AdminPanel({
   state,
   cloudStatus,
+  photosStatus = 'ready',
   contests,
   onSelectContest,
   onCreateContest,
@@ -744,6 +748,18 @@ export function AdminPanel({
         </div>
       )}
 
+      {photosStatus === 'error' && (
+        <div className="card" style={{ backgroundColor: 'var(--state-warn-bg)' }}>
+          <div className="flex items-center gap-3">
+            <AlertIcon style={{ width: '18px', height: '18px', color: 'var(--state-warn)', flexShrink: 0 }} />
+            <p style={{ fontSize: '13px' }}>
+              No se han podido leer las fotos de las tapas desde la nube. Se siguen intentando cargar: los avisos de
+              «Falta Foto» no son fiables hasta que lleguen.
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Local server notice */}
       {isLocal && (
         <div className="card" style={{ backgroundColor: 'var(--state-warn-bg)', borderColor: 'color-mix(in srgb, var(--state-warn) 32%, transparent)' }}>
@@ -859,7 +875,7 @@ export function AdminPanel({
             Fichas de Equipo Listas
           </span>
           <div className={styles.statNumber}>
-            {profilesReadyCount} <span style={{ fontSize: '1.2rem', color: 'var(--text-muted)' }}>/ {totalTeams}</span>
+            {photosStatus === 'ready' ? profilesReadyCount : '…'} <span style={{ fontSize: '1.2rem', color: 'var(--text-muted)' }}>/ {totalTeams}</span>
           </div>
         </div>
 
@@ -1142,6 +1158,10 @@ export function AdminPanel({
                       <span className="badge badge-green" title="Nombre, ingredientes y fotografía listos">
                         <CheckIcon />
                         Ficha Lista
+                      </span>
+                    ) : !hasPhoto && photosStatus !== 'ready' ? (
+                      <span className="badge badge-neutral" title="Leyendo las fotos de la nube">
+                        Cargando foto…
                       </span>
                     ) : !hasPhoto ? (
                       <span className="badge badge-yellow" title="Falta subir la fotografía de la tapa">

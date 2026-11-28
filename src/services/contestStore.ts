@@ -6,6 +6,7 @@ import {
   updateDoc,
   deleteDoc,
   getDoc,
+  getDocs,
   deleteField,
   collection,
   runTransaction,
@@ -61,6 +62,20 @@ try {
  * the phase, the draw or the roster back in time for everybody.
  */
 let deviceRole: UserRole | null = null;
+
+/**
+ * Contests whose current version this tab has already read from the cloud (or that it has just
+ * created). The organizer's device rewrites the whole `teams` array, so until the cloud copy has
+ * arrived its local cache may be hours old: syncing it would wipe the fichas the participants
+ * saved in the meantime. Writes to a contest that is not in this set are held back.
+ */
+const freshContestIds = new Set<string>();
+
+/** How long a live listener may stay silent before the data is fetched with a plain read. */
+const CLOUD_FALLBACK_DELAY_MS = 5000;
+const CLOUD_RETRY_DELAY_MS = 10000;
+
+export type PhotosStatus = 'loading' | 'ready' | 'error';
 
 function loadInitialMultiData(): MultiContestData {
   try {
@@ -382,7 +397,7 @@ function writeVoteToCloud(contestId: string, vote: VoteRecord): Promise<boolean>
       return true;
     })
     .catch((err) => {
-      reportCloudFailure('No se pudo guardar tu voto en la nube', err);
+      reportCloudFailure('No se pudo guardar tu voto en la nube', err, 'voto');
       return false;
     });
 }
@@ -395,7 +410,7 @@ function deleteVoteInCloud(contestId: string, memberId: string): void {
     updatedAt: new Date().toISOString()
   })
     .then(() => reportCloudSuccess('voto'))
-    .catch((err) => reportCloudFailure('No se pudo reabrir el voto en la nube', err));
+    .catch((err) => reportCloudFailure('No se pudo reabrir el voto en la nube', err, 'voto'));
 }
 
 /**
@@ -411,7 +426,7 @@ function replaceVotesInCloud(contestId: string, votes: Record<string, VoteRecord
     { mergeFields: ['votes', 'updatedAt'] }
   )
     .then(() => reportCloudSuccess('voto'))
-    .catch((err) => reportCloudFailure('No se pudo actualizar la votación en la nube', err));
+    .catch((err) => reportCloudFailure('No se pudo actualizar la votación en la nube', err, 'voto'));
 }
 
 /**
@@ -461,7 +476,7 @@ async function saveTeamFichaToCloud(
     reportCloudSuccess('ficha');
     return true;
   } catch (err) {
-    reportCloudFailure('No se pudo guardar la ficha en la nube', err);
+    reportCloudFailure('No se pudo guardar la ficha en la nube', err, 'ficha');
     return false;
   }
 }
@@ -481,7 +496,7 @@ function writeTeamPhotoToCloud(contestId: string, teamId: string, photoUrl: stri
       return true;
     })
     .catch((err) => {
-      reportCloudFailure('No se pudo guardar la fotografía en la nube', err);
+      reportCloudFailure('No se pudo guardar la fotografía en la nube', err, 'foto');
       return false;
     });
 }
@@ -524,6 +539,14 @@ function syncMultiToCloud(data: MultiContestData): void {
   try {
     // Async sync active contest to Firestore
     const active = data.contests[data.activeContestId];
+    if (active && !freshContestIds.has(active.id)) {
+      reportCloudFailure(
+        'Aún no se ha podido leer el concurso de la nube y este cambio no se ha subido, para no borrar las fichas de los participantes. Recarga la página cuando tengas conexión',
+        new Error('sin datos de la nube'),
+        'concurso'
+      );
+      return;
+    }
     if (active) {
       const docRef = contestRef(active.id);
       // Votes are written on their own (see writeVoteToCloud): sending them here would let a stale
@@ -540,7 +563,7 @@ function syncMultiToCloud(data: MultiContestData): void {
       setDoc(docRef, payload, { merge: true })
         .then(() => reportCloudSuccess('concurso'))
         .catch((err) =>
-          reportCloudFailure('Los cambios del concurso no están llegando a la nube', err)
+          reportCloudFailure('Los cambios del concurso no están llegando a la nube', err, 'concurso')
         );
     }
 
@@ -556,9 +579,9 @@ function syncMultiToCloud(data: MultiContestData): void {
     }));
     setDoc(registryRef, { contests: contestSummaries, activeContestId: data.activeContestId }, { merge: true })
       .then(() => reportCloudSuccess('registro'))
-      .catch((err) => reportCloudFailure('No se pudo actualizar la lista de concursos', err));
+      .catch((err) => reportCloudFailure('No se pudo actualizar la lista de concursos', err, 'registro'));
   } catch (e) {
-    reportCloudFailure('Los cambios del concurso no están llegando a la nube', e);
+    reportCloudFailure('Los cambios del concurso no están llegando a la nube', e, 'concurso');
   }
 }
 
@@ -577,6 +600,8 @@ export function useContest() {
   const [cloudStatus, setCloudStatus] = useState(getCloudStatus);
   /** Photos live outside the contest document (one per team) so it never reaches the 1 MiB limit. */
   const [photos, setPhotos] = useState<Record<string, string>>({});
+  /** 'loading' until the photos have been read at least once: until then a missing one proves nothing. */
+  const [photosStatus, setPhotosStatus] = useState<PhotosStatus>(IS_SANDBOX ? 'ready' : 'loading');
   /** Whether this phone's own vote and ficha have actually reached the cloud. */
   const [participantSync, setParticipantSync] = useState<ParticipantSync>({});
 
@@ -669,35 +694,61 @@ export function useContest() {
 
   // Listeners: Firestore & Cross-Tab Broadcast & Window Storage
   useEffect(() => {
-    // 1. Firebase Firestore Live Listener for current contest
+    // 1. Firebase Firestore Live Listener for current contest. If the live channel stays silent
+    //    (blocked by the network, a proxy or an extension), the document is read with a plain
+    //    request instead, and retried until it arrives.
     let unsubscribeFirestore = () => {};
+    let fallbackTimer: ReturnType<typeof setTimeout> | undefined;
+    let stopped = false;
+    let received = false;
+
+    const applyCloudContest = (exists: boolean, data: unknown) => {
+      if (stopped) return;
+      received = true;
+      if (fallbackTimer) clearTimeout(fallbackTimer);
+      if (!exists) {
+        // Nothing in the cloud to overwrite (a contest that is being created)
+        freshContestIds.add(activeContestId);
+        return;
+      }
+      const cloudContest = normalizeContest(data);
+      if (!cloudContest) return;
+      freshContestIds.add(cloudContest.id);
+      setMultiData((prev) => {
+        const next = {
+          ...prev,
+          contests: {
+            ...prev.contests,
+            [cloudContest.id]: cloudContest
+          }
+        };
+        localStorage.setItem(MULTI_STORAGE_KEY, JSON.stringify(next));
+        return next;
+      });
+    };
+
+    const fetchContestOnce = () => {
+      if (stopped || received) return;
+      getDoc(doc(db, 'concursos', activeContestId))
+        .then((snapshot) => applyCloudContest(snapshot.exists(), snapshot.data()))
+        .catch((error) => {
+          console.warn('No se pudo leer el concurso de la nube:', error);
+          if (!stopped && !received) fallbackTimer = setTimeout(fetchContestOnce, CLOUD_RETRY_DELAY_MS);
+        });
+    };
+
     try {
       if (IS_SANDBOX) throw new Error('Sandbox: Firestore desactivado');
       const docRef = doc(db, 'concursos', activeContestId);
       unsubscribeFirestore = onSnapshot(
         docRef,
-        (snapshot) => {
-          if (snapshot.exists()) {
-            const cloudContest = normalizeContest(snapshot.data());
-            if (cloudContest) {
-              setMultiData((prev) => {
-                const next = {
-                  ...prev,
-                  contests: {
-                    ...prev.contests,
-                    [cloudContest.id]: cloudContest
-                  }
-                };
-                localStorage.setItem(MULTI_STORAGE_KEY, JSON.stringify(next));
-                return next;
-              });
-            }
-          }
-        },
+        (snapshot) => applyCloudContest(snapshot.exists(), snapshot.data()),
         (error) => {
           console.warn('Firestore live listener offline or error:', error);
+          fetchContestOnce();
         }
       );
+      fallbackTimer = setTimeout(fetchContestOnce, CLOUD_FALLBACK_DELAY_MS);
     } catch (e) {
       console.warn('Firestore subscription error:', e);
     }
@@ -729,6 +780,8 @@ export function useContest() {
     window.addEventListener('storage', handleStorage);
 
     return () => {
+      stopped = true;
+      if (fallbackTimer) clearTimeout(fallbackTimer);
       unsubscribeFirestore();
       if (broadcastChannel) {
         broadcastChannel.removeEventListener('message', handleBroadcast);
@@ -738,33 +791,68 @@ export function useContest() {
   }, [activeContestId]);
 
   // Photos of the fichas: one document per team, read live so the TV and the gala see them.
+  // They are never cached locally (too big), so after a reload the panel depends on this read:
+  // if the live channel stays silent, they are fetched with a plain request and retried.
   useEffect(() => {
     if (IS_SANDBOX) {
       setPhotos({});
+      setPhotosStatus('ready');
       return;
     }
     let unsubscribePhotos = () => {};
+    let fallbackTimer: ReturnType<typeof setTimeout> | undefined;
+    let stopped = false;
+    let received = false;
+    setPhotos({});
+    setPhotosStatus('loading');
+
+    const applyPhotos = (docs: { id: string; data: () => Record<string, unknown> }[]) => {
+      if (stopped) return;
+      received = true;
+      if (fallbackTimer) clearTimeout(fallbackTimer);
+      const next: Record<string, string> = {};
+      docs.forEach((photoDoc) => {
+        const data = photoDoc.data();
+        if (typeof data.photoUrl === 'string' && data.photoUrl) {
+          next[photoDoc.id] = data.photoUrl;
+        }
+      });
+      setPhotos(next);
+      setPhotosStatus('ready');
+    };
+
+    const photosRef = collection(db, 'concursos', activeContestId, 'fotos');
+    const fetchPhotosOnce = () => {
+      if (stopped || received) return;
+      getDocs(photosRef)
+        .then((snapshot) => applyPhotos(snapshot.docs))
+        .catch((error) => {
+          console.warn('No se pudieron leer las fotografías de las fichas:', error);
+          if (stopped || received) return;
+          setPhotosStatus('error');
+          fallbackTimer = setTimeout(fetchPhotosOnce, CLOUD_RETRY_DELAY_MS);
+        });
+    };
+
     try {
       unsubscribePhotos = onSnapshot(
-        collection(db, 'concursos', activeContestId, 'fotos'),
-        (snapshot) => {
-          const next: Record<string, string> = {};
-          snapshot.forEach((photoDoc) => {
-            const data = photoDoc.data();
-            if (typeof data.photoUrl === 'string' && data.photoUrl) {
-              next[photoDoc.id] = data.photoUrl;
-            }
-          });
-          setPhotos(next);
-        },
+        photosRef,
+        (snapshot) => applyPhotos(snapshot.docs),
         (error) => {
           console.warn('No se pudieron leer las fotografías de las fichas:', error);
+          fetchPhotosOnce();
         }
       );
+      fallbackTimer = setTimeout(fetchPhotosOnce, CLOUD_FALLBACK_DELAY_MS);
     } catch (error) {
       console.warn('Photo subscription error:', error);
+      fetchPhotosOnce();
     }
-    return () => unsubscribePhotos();
+    return () => {
+      stopped = true;
+      if (fallbackTimer) clearTimeout(fallbackTimer);
+      unsubscribePhotos();
+    };
   }, [activeContestId]);
 
   // General Updater for the current contest
@@ -1323,6 +1411,8 @@ export function useContest() {
         });
       });
 
+      // Brand new: there is nothing in the cloud that this device could overwrite
+      freshContestIds.add(contestId);
       const newContest: ContestState = {
         id: contestId,
         title: title.trim() || 'Nuevo Concurso de Tapas',
@@ -1905,6 +1995,7 @@ export function useContest() {
     bootstrapError,
     remoteContests,
     cloudStatus,
+    photosStatus,
     participantSync
   };
 }

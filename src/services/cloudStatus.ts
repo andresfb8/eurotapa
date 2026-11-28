@@ -33,9 +33,13 @@ function describe(error: unknown): string {
   return String(error);
 }
 
-export function reportCloudFailure(scope: string, error: unknown): void {
-  console.warn(scope, error);
-  failures.set(scope, `${scope}: ${describe(error)}`);
+/**
+ * `key` names the operation (`'concurso'`, `'voto'`…) and must match the one passed to
+ * reportCloudSuccess, so a later successful write of that same operation clears the warning.
+ */
+export function reportCloudFailure(message: string, error: unknown, key: string = message): void {
+  console.warn(message, error);
+  failures.set(key, `${message}: ${describe(error)}`);
   publish();
 }
 
