@@ -68,7 +68,8 @@ export function App() {
     booting,
     bootstrapError,
     cloudStatus,
-    remoteContests
+    remoteContests,
+    participantSync
   } = useContest();
 
   // Tab for superadmin: 'admin' or 'tv' preview
@@ -202,6 +203,7 @@ export function App() {
           onSubmitVote={submitVote}
           onUpdateTeam={updateTeam}
           onLogout={logout}
+          sync={participantSync}
         />
       </main>
     );

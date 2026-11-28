@@ -40,7 +40,8 @@ export function normalizeGala(raw: unknown): GalaState {
     lastAwardedTapaId: isNonEmptyString(gala.lastAwardedTapaId) ? gala.lastAwardedTapaId : undefined,
     lastAwardedPoints: typeof gala.lastAwardedPoints === 'number' ? gala.lastAwardedPoints : undefined,
     lastBatchIds: Array.isArray(gala.lastBatchIds) ? gala.lastBatchIds.filter(isNonEmptyString) : [],
-    history
+    history,
+    voterIds: Array.isArray(gala.voterIds) ? gala.voterIds.filter(isNonEmptyString) : undefined
   };
 }
 

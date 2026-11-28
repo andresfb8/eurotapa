@@ -95,6 +95,12 @@ export interface GalaState {
    * revealed in that click. Lets the admin undo a reveal. Optional for legacy documents.
    */
   history?: string[][];
+  /**
+   * Members whose sealed ballot counts in this gala, frozen when the gala starts. A vote that was
+   * queued offline and reaches the cloud later must not add a jury in the middle of the reveal.
+   * Missing on legacy documents: then every vote counts.
+   */
+  voterIds?: string[];
 }
 
 export interface ContestState {

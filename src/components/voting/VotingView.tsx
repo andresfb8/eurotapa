@@ -11,6 +11,7 @@ import { RulesModal } from '../RulesModal';
 import { ConfirmDialog } from '../ConfirmDialog';
 import { AlertIcon, CheckIcon, ChevronDownIcon, LockIcon, LogoutIcon } from '../Icons';
 import { Confetti } from '../Confetti';
+import type { ParticipantSync } from '../../services/contestStore';
 import styles from './VotingView.module.css';
 
 interface VotingViewProps {
@@ -31,6 +32,8 @@ interface VotingViewProps {
   /** `original` is the ficha as it was opened, so only this person's changes are saved. */
   onUpdateTeam: (team: Team, original: Team) => void;
   onLogout?: () => void;
+  /** Whether this phone's vote and ficha have reached the cloud (sending / saved / error). */
+  sync?: ParticipantSync;
 }
 
 export function VotingView({
@@ -47,7 +50,8 @@ export function VotingView({
   tastingServedUpTo,
   onSubmitVote,
   onUpdateTeam,
-  onLogout
+  onLogout,
+  sync = {}
 }: VotingViewProps) {
   const [selectedMemberId, setSelectedMemberId] = useState<string>(initialMember?.id || '');
   const [enteredPin, setEnteredPin] = useState<string>(initialMember?.pin || '');
@@ -410,6 +414,17 @@ export function VotingView({
         </span>
       </div>
 
+      {sync.ficha === 'sending' && (
+        <span className="badge badge-yellow" style={{ alignSelf: 'flex-start', textTransform: 'none' }}>
+          Guardando la ficha en la nube…
+        </span>
+      )}
+      {sync.ficha === 'saved' && (
+        <span className="badge badge-green" style={{ alignSelf: 'flex-start', textTransform: 'none' }}>
+          <CheckIcon /> Ficha guardada
+        </span>
+      )}
+
       {currentTeam.lastEditedBy && (
         <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
           Ficha actualizada por <strong style={{ color: 'var(--text-body)' }}>{currentTeam.lastEditedBy}</strong>
@@ -459,6 +474,18 @@ export function VotingView({
           <LogoutIcon />
         </button>
       </header>
+
+      {/* A write that did not reach the cloud must not look saved */}
+      {sync.ficha === 'error' && (
+        <div className="badge badge-red" role="alert" style={{ padding: '10px 12px', textTransform: 'none', whiteSpace: 'normal', lineHeight: 1.4 }}>
+          No se ha podido guardar la ficha. Revisa la conexión y vuelve a guardarla desde «Editar ficha y foto».
+        </div>
+      )}
+      {sync.vote === 'error' && !existingVote && isVotingOpen && (
+        <div className="badge badge-red" role="alert" style={{ padding: '10px 12px', textTransform: 'none', whiteSpace: 'normal', lineHeight: 1.4 }}>
+          Tu voto no ha llegado a guardarse. Revisa la conexión y vuelve a pulsar «Sellar mi voto».
+        </div>
+      )}
 
       {/* Gala night: the phone follows the TV with this person's own tapa in focus */}
       {isGalaLive && (
@@ -549,9 +576,25 @@ export function VotingView({
             sellado
           </div>
           <h2 style={{ fontSize: '1.8rem' }}>¡Hecho, {currentMember.name}!</h2>
-          <p style={{ color: 'var(--text-muted)', maxWidth: '420px', fontSize: '15px' }}>
-            Tus puntos están guardados. Los resultados se revelan en directo en la pantalla grande cuando empiece la gala, y aquí verás cómo va tu tapa.
-          </p>
+          {sync.vote === 'sending' ? (
+            <p className="badge badge-yellow" style={{ maxWidth: '420px', fontSize: '14px', padding: '8px 12px', textTransform: 'none', whiteSpace: 'normal', lineHeight: 1.4 }}>
+              Enviando tu voto… No cierres esta pantalla hasta que ponga que está guardado: si no hay
+              cobertura, se enviará solo en cuanto vuelva.
+            </p>
+          ) : sync.vote === 'error' ? (
+            <>
+              <p className="badge badge-red" style={{ maxWidth: '420px', fontSize: '14px', padding: '8px 12px', textTransform: 'none', whiteSpace: 'normal', lineHeight: 1.4 }}>
+                Tu voto no ha llegado a la nube. Revisa la conexión y vuelve a enviarlo.
+              </p>
+              <button type="button" className="btn btn-primary" onClick={() => onSubmitVote({ ...existingVote, submittedAt: new Date().toISOString() })}>
+                Reintentar envío
+              </button>
+            </>
+          ) : (
+            <p style={{ color: 'var(--text-muted)', maxWidth: '420px', fontSize: '15px' }}>
+              Tus puntos están guardados. Los resultados se revelan en directo en la pantalla grande cuando empiece la gala, y aquí verás cómo va tu tapa.
+            </p>
+          )}
           {teamMembers.length > 1 && voteMode === 'team' && (
             <div style={{ width: '100%', maxWidth: '440px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <p style={{ color: 'var(--text-muted)', fontSize: '14px', margin: 0 }}>

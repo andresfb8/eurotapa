@@ -31,7 +31,7 @@ import {
 import { INITIAL_CONTEST_STATE } from './mockData';
 import { MASTER_PIN, generateUniquePin } from '../utils/pins';
 import { normalizeContest } from '../utils/contestMigration';
-import { buildJuryVotes, effectiveVoteMode } from '../utils/juries';
+import { buildJuryVotes, effectiveVoteMode, votesForGala } from '../utils/juries';
 import { shuffled } from '../utils/draw';
 
 /**
@@ -105,9 +105,32 @@ function loadInitialMultiData(): MultiContestData {
   };
 }
 
+/**
+ * The TV session belongs to one browser tab (sessionStorage), never to the whole browser: the
+ * organizer usually opens the TV link in a second window of the same laptop, and a shared session
+ * would turn the admin panel into the TV (or the projector into the admin panel, PINs included).
+ * It still survives a reload of that tab, since the link parameters are removed from the URL.
+ */
+function storeSession(session: UserSession | null): void {
+  try {
+    const wasTabSession = !!sessionStorage.getItem(SESSION_STORAGE_KEY);
+    sessionStorage.removeItem(SESSION_STORAGE_KEY);
+    if (!session) {
+      // Closing the TV tab must not log the organizer out of the admin panel in the other window
+      if (!wasTabSession) localStorage.removeItem(SESSION_STORAGE_KEY);
+    } else if (session.role === 'tv') {
+      sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+    } else {
+      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+    }
+  } catch {
+    // ignore
+  }
+}
+
 function loadStoredSession(): UserSession | null {
   try {
-    const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+    const raw = sessionStorage.getItem(SESSION_STORAGE_KEY) || localStorage.getItem(SESSION_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && parsed.role && parsed.contestId) {
@@ -293,13 +316,14 @@ function cacheMultiLocal(data: MultiContestData): MultiContestData {
  * A fresh gala state. The reveal index belongs to one specific list of juries, so every time the
  * gala starts again (new contest, new votes, re-entry after the podium) it must begin from zero.
  */
-function emptyGala(): GalaState {
+function emptyGala(voterIds?: string[]): GalaState {
   return {
     currentVoterIndex: 0,
     step: 'ESPERANDO',
     revealedTapaIds: [],
     lastBatchIds: [],
-    history: []
+    history: [],
+    ...(voterIds ? { voterIds } : {})
   };
 }
 
@@ -344,16 +368,23 @@ function stripUndefined<T>(value: T): T {
  * maps, so a stale copy of the whole `votes` map can never delete a vote: it only rewrites the
  * entries it carries. Deleting one vote therefore needs its own `deleteField()` write.
  */
-function writeVoteToCloud(contestId: string, vote: VoteRecord): void {
-  if (IS_SANDBOX) return;
+function writeVoteToCloud(contestId: string, vote: VoteRecord): Promise<boolean> {
+  if (IS_SANDBOX) return Promise.resolve(true);
   // `updateDoc` treats the dotted key as a field path and replaces that whole vote object, so a
   // re-vote cannot leave scores from the previous ballot behind. Other members' votes are untouched.
-  updateDoc(contestRef(contestId), {
+  // The promise only resolves once the server has the vote (offline it stays pending).
+  return updateDoc(contestRef(contestId), {
     [`votes.${vote.voterId}`]: vote,
     updatedAt: new Date().toISOString()
   })
-    .then(() => reportCloudSuccess('voto'))
-    .catch((err) => reportCloudFailure('No se pudo guardar tu voto en la nube', err));
+    .then(() => {
+      reportCloudSuccess('voto');
+      return true;
+    })
+    .catch((err) => {
+      reportCloudFailure('No se pudo guardar tu voto en la nube', err);
+      return false;
+    });
 }
 
 /** Removes a single sealed vote, which is what "reabrir voto" needs to do in Firestore. */
@@ -398,14 +429,14 @@ async function saveTeamFichaToCloud(
   team: Team,
   baseline?: Team,
   editorName?: string
-): Promise<void> {
-  if (IS_SANDBOX) return;
+): Promise<boolean> {
+  if (IS_SANDBOX) return true;
   const ref = contestRef(contestId);
   const sameValue = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
   const touched = (field: keyof Team) => !baseline || !sameValue(team[field], baseline[field]);
   const fichaFields: (keyof Team)[] = ['dishName', 'ingredients', 'description', 'photoUrl'];
   const changedAny = !baseline || fichaFields.some((field) => touched(field));
-  if (!changedAny) return;
+  if (!changedAny) return true;
 
   try {
     await runTransaction(db, async (transaction) => {
@@ -428,8 +459,10 @@ async function saveTeamFichaToCloud(
       transaction.update(ref, { teams: nextTeams, updatedAt: new Date().toISOString() });
     });
     reportCloudSuccess('ficha');
+    return true;
   } catch (err) {
     reportCloudFailure('No se pudo guardar la ficha en la nube', err);
+    return false;
   }
 }
 
@@ -437,14 +470,27 @@ async function saveTeamFichaToCloud(
  * A photo is a data URL of ~100-200 KB, and a Firestore document cannot exceed 1 MiB: nine photos
  * inside the contest document would break every write. Each photo lives in its own document.
  */
-function writeTeamPhotoToCloud(contestId: string, teamId: string, photoUrl: string): void {
-  if (IS_SANDBOX) return;
-  setDoc(doc(db, 'concursos', contestId, 'fotos', teamId), {
+function writeTeamPhotoToCloud(contestId: string, teamId: string, photoUrl: string): Promise<boolean> {
+  if (IS_SANDBOX) return Promise.resolve(true);
+  return setDoc(doc(db, 'concursos', contestId, 'fotos', teamId), {
     photoUrl,
     updatedAt: new Date().toISOString()
   })
-    .then(() => reportCloudSuccess('foto'))
-    .catch((err) => reportCloudFailure('No se pudo guardar la fotografía en la nube', err));
+    .then(() => {
+      reportCloudSuccess('foto');
+      return true;
+    })
+    .catch((err) => {
+      reportCloudFailure('No se pudo guardar la fotografía en la nube', err);
+      return false;
+    });
+}
+
+/** What a participant's phone tells them about their own writes: still sending, saved or failed. */
+export type SyncState = 'sending' | 'saved' | 'error';
+export interface ParticipantSync {
+  vote?: SyncState;
+  ficha?: SyncState;
 }
 
 /** Random vote used by the test simulation: same N-1 … 1 ballot a member would send. */
@@ -531,6 +577,8 @@ export function useContest() {
   const [cloudStatus, setCloudStatus] = useState(getCloudStatus);
   /** Photos live outside the contest document (one per team) so it never reaches the 1 MiB limit. */
   const [photos, setPhotos] = useState<Record<string, string>>({});
+  /** Whether this phone's own vote and ficha have actually reached the cloud. */
+  const [participantSync, setParticipantSync] = useState<ParticipantSync>({});
 
   // Surface cloud write failures instead of letting them pass unnoticed
   useEffect(() => subscribeCloudStatus(setCloudStatus), []);
@@ -541,9 +589,12 @@ export function useContest() {
 
   // What the screens render: the contest plus the photos that live in their own documents
   const displayContest = useMemo(() => {
-    if (Object.keys(photos).length === 0) return currentContest;
+    // During the gala, only the ballots frozen when it started count (see votesForGala)
+    const votes = votesForGala(currentContest.votes, currentContest.gala, currentContest.phase);
+    const withVotes = votes === currentContest.votes ? currentContest : { ...currentContest, votes };
+    if (Object.keys(photos).length === 0) return withVotes;
     return {
-      ...currentContest,
+      ...withVotes,
       teams: currentContest.teams.map((team) =>
         photos[team.id] ? { ...team, photoUrl: photos[team.id] } : team
       )
@@ -555,15 +606,7 @@ export function useContest() {
     setSession(newSession);
     // What this device is allowed to write to the cloud depends on the role it is using
     deviceRole = newSession?.role ?? null;
-    try {
-      if (newSession) {
-        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(newSession));
-      } else {
-        localStorage.removeItem(SESSION_STORAGE_KEY);
-      }
-    } catch {
-      // ignore
-    }
+    storeSession(newSession);
   }, []);
 
   // 0. Deep link bootstrap: chooses the contest carried by the URL. The link never logs anybody
@@ -676,13 +719,8 @@ export function useContest() {
           // ignore
         }
       }
-      if (event.key === SESSION_STORAGE_KEY) {
-        try {
-          setSession(event.newValue ? JSON.parse(event.newValue) : null);
-        } catch {
-          // ignore
-        }
-      }
+      // Sessions are deliberately not copied between tabs: each window keeps the role it was
+      // opened with (admin panel, TV, a participant trying their link on the same laptop).
     };
 
     if (broadcastChannel) {
@@ -775,7 +813,9 @@ export function useContest() {
 
         // Every entry into the gala starts a new reveal: the previous index and the revealed ids
         // belong to an older list of juries (votes may even have been reopened in between).
-        const galaReset = phase === 'GALA_TV' && prev.phase !== 'GALA_TV' ? { gala: emptyGala() } : {};
+        // The ballots sealed until now are the juries of this gala; a late one cannot join mid-reveal.
+        const galaReset =
+          phase === 'GALA_TV' && prev.phase !== 'GALA_TV' ? { gala: emptyGala(Object.keys(prev.votes)) } : {};
 
         // Starting the tasting always opens with the first turn of the official order
         if (phase === 'DEGUSTACION' && (prev.phase === 'CONFIGURACION' || prev.phase === 'SORTEO')) {
@@ -813,10 +853,12 @@ export function useContest() {
         ? { ...updatedTeam, photoUrl: '' }
         : updatedTeam;
 
+      const photoWrite = inlinePhoto
+        ? writeTeamPhotoToCloud(activeContestId, updatedTeam.id, inlinePhoto)
+        : Promise.resolve(true);
       if (inlinePhoto) {
         // Show it at once, without waiting for the photo document to come back
         setPhotos((prev) => ({ ...prev, [updatedTeam.id]: inlinePhoto }));
-        writeTeamPhotoToCloud(activeContestId, updatedTeam.id, inlinePhoto);
       }
 
       updateCurrentContest((prev) => ({
@@ -826,7 +868,13 @@ export function useContest() {
 
       // The shared array is patched in a transaction: a phone only owns this ficha, not the
       // phase, the draw or the rest of the teams.
-      void saveTeamFichaToCloud(activeContestId, storedTeam, baseline, editorName);
+      setParticipantSync((prev) => ({ ...prev, ficha: 'sending' }));
+      void Promise.all([
+        photoWrite,
+        saveTeamFichaToCloud(activeContestId, storedTeam, baseline, editorName)
+      ]).then(([photoOk, fichaOk]) => {
+        setParticipantSync((prev) => ({ ...prev, ficha: photoOk && fichaOk ? 'saved' : 'error' }));
+      });
     },
     [activeContestId, currentContest, session, updateCurrentContest]
   );
@@ -909,7 +957,10 @@ export function useContest() {
       });
 
       // One field, so a vote cast on another phone at the same time is never overwritten
-      writeVoteToCloud(activeContestId, vote);
+      setParticipantSync((prev) => ({ ...prev, vote: 'sending' }));
+      void writeVoteToCloud(activeContestId, vote).then((ok) => {
+        setParticipantSync((prev) => ({ ...prev, vote: ok ? 'saved' : 'error' }));
+      });
     },
     [activeContestId, currentContest.phase, updateCurrentContest]
   );
@@ -986,7 +1037,7 @@ export function useContest() {
       const votersList = buildJuryVotes(
         prev.teams,
         prev.members,
-        prev.votes,
+        votesForGala(prev.votes, prev.gala, prev.phase),
         effectiveVoteMode(prev.teams, prev.members, prev.voteMode)
       );
       if (votersList.length === 0) return prev;
@@ -1023,6 +1074,7 @@ export function useContest() {
         return {
           ...prev,
           gala: {
+            voterIds: prev.gala.voterIds,
             currentVoterIndex: nextIdx,
             step: 'ESPERANDO',
             revealedTapaIds: [],
@@ -1087,7 +1139,7 @@ export function useContest() {
       const votersList = buildJuryVotes(
         prev.teams,
         prev.members,
-        prev.votes,
+        votesForGala(prev.votes, prev.gala, prev.phase),
         effectiveVoteMode(prev.teams, prev.members, prev.voteMode)
       );
       const history = prev.gala.history ?? [];
@@ -1199,7 +1251,7 @@ export function useContest() {
         prev.voteMode && prev.voteMode !== 'auto'
           ? prev.voteMode
           : effectiveVoteMode(prev.teams, prev.members, prev.voteMode),
-      gala: emptyGala()
+      gala: emptyGala(Object.keys(generatedVotes))
     }));
 
     replaceVotesInCloud(activeContestId, generatedVotes);
@@ -1312,11 +1364,7 @@ export function useContest() {
           contestId,
           adminContestIds: [...(prevSession.adminContestIds ?? [prevSession.contestId]), contestId]
         };
-        try {
-          localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(updated));
-        } catch {
-          // ignore
-        }
+        storeSession(updated);
         return updated;
       });
 
@@ -1339,11 +1387,7 @@ export function useContest() {
     setSession((prevSession) => {
       if (!prevSession) return null;
       const updated = { ...prevSession, contestId };
-      try {
-        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(updated));
-      } catch {
-        // ignore
-      }
+      storeSession(updated);
       return updated;
     });
   }, []);
@@ -1386,11 +1430,7 @@ export function useContest() {
             ? { adminContestIds: nextIds.length > 0 ? nextIds : [nextContestId] }
             : {})
         };
-        try {
-          localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(updated));
-        } catch {
-          // ignore
-        }
+        storeSession(updated);
         return updated;
       });
 
@@ -1864,6 +1904,7 @@ export function useContest() {
     booting,
     bootstrapError,
     remoteContests,
-    cloudStatus
+    cloudStatus,
+    participantSync
   };
 }

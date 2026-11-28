@@ -1,4 +1,4 @@
-import { Member, Team, VoteMode, VoteModeSetting, VoteRecord } from '../types/contest';
+import { ContestPhase, GalaState, Member, Team, VoteMode, VoteModeSetting, VoteRecord } from '../types/contest';
 import { membersOfTeam, teamLabel } from './teams';
 
 /** One jury of the gala: a person (individual voting) or a whole team (combined voting). */
@@ -96,4 +96,23 @@ export function buildJuryVotes(
   });
 
   return juries;
+}
+
+/**
+ * The ballots that count in the gala: only the ones sealed before it started (`gala.voterIds`).
+ * A phone that sealed its vote offline may deliver it minutes later; without this filter that late
+ * jury would be inserted in the list and shift every reveal after the current one.
+ */
+export function votesForGala(
+  votes: Record<string, VoteRecord>,
+  gala: GalaState,
+  phase: ContestPhase
+): Record<string, VoteRecord> {
+  if ((phase !== 'GALA_TV' && phase !== 'PODIO') || !gala.voterIds) return votes;
+  const allowed = new Set(gala.voterIds);
+  const filtered: Record<string, VoteRecord> = {};
+  Object.entries(votes).forEach(([memberId, vote]) => {
+    if (allowed.has(memberId)) filtered[memberId] = vote;
+  });
+  return filtered;
 }
